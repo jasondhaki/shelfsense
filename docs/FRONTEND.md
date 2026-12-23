@@ -126,8 +126,9 @@ Put three images in `src/assets/frames/` (`frame1.jpg`, `frame2.jpg`, `frame3.jp
 - Respect `prefers-reduced-motion`: `index.css` turns every CSS animation and transition off; motion started from JS (`useReorder`, the theme wipe, KPI count-ups) checks `prefersReducedMotion()`.
 
 ### Motion
-Every piece shows a change in the data or answers a press; there are no decorative entrances. CSS and the Web Animations API only, no animation library.
+Every piece shows a change in the data or answers a press, except the page background; there are no decorative entrances. CSS and the Web Animations API only, no animation library.
 - `TwinStage.tsx` (top of the dashboard): both stores under one sky. **Data:** hour of day, storm, delayed delivery, which products are in stock, freshness bars (Store A's follow its printed dates), bin fill in kg on one shared scale. **Illustrative:** shoppers, falling bags and the daily truck. It freezes when paused; the kg are also written out as text below it.
+- `Backdrop.tsx` (behind every page): leaf shadows swaying in window light with drifting pollen; fireflies in the dark theme. The one purely decorative piece, kept low-contrast because headings sit on it.
 - `RollingPrice.tsx`: prices roll down for a cut and up for a rise. `lib/useReorder.ts`: inventory rows slide to their new rank.
 - Scan boxes close in one by one, new log lines tint and fade, an agent's dot pings when it writes, the gauge's target mark rings once when passed, the theme opens as a circle from its button.
 - Keep it cheap: fast-forward delivers 24 updates a second. Animate `transform`/`opacity`, and replay with a changed `key` rather than timers.

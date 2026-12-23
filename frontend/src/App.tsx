@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
+import Backdrop from './components/Backdrop'
 import FormulaDrawer from './components/FormulaDrawer'
 import Sprout from './components/Sprout'
 import WakingOverlay from './components/WakingOverlay'
@@ -116,6 +117,7 @@ function Shell() {
 
   return (
     <div className="flex min-h-full">
+      <Backdrop />
       <Sidebar />
       <div className="min-w-0 flex-1">
         <MobileNav />
