@@ -1,14 +1,36 @@
+<div align="center">
+
+<img src="frontend/public/icon-192.png" alt="" width="88">
+
 # ShelfSense
 
-**AI shelf intelligence that cuts perishable food waste in grocery stores.**
-Built for the FoodSphere AI domain (food-waste reduction in retail).
+**AI shelf intelligence that cuts perishable food waste in grocery stores**
 
-[![CI](https://github.com/jasondhaki/shelfsense/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/jasondhaki/shelfsense/actions/workflows/ci.yml/badge.svg)](https://github.com/jasondhaki/shelfsense/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Runs offline](https://img.shields.io/badge/runs-fully_offline-15803D)
 
-**Live demo:** https://shelfsense-tau.vercel.app — no sign-up needed, choose *Continue as guest*.
-(The API runs on a free tier; the first load can take up to a minute while the server wakes.)
+[**Live demo**](https://shelfsense-tau.vercel.app) · [Results](#results) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [Limitations](#limitations--read-before-quoting-the-numbers)
 
-![ShelfSense dashboard on Day 4 of the demo week in the dark theme: a drawn scene of both stores with their shelves and waste bins, the baseline's nearly full; four KPI cards; the shelf inventory table with photos, expiry countdowns, freshness and live prices as the main panel; freshness scanner, agents, and shelf-health donut beside it](docs/screenshot.jpg)
+</div>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/dashboard-light.jpg">
+  <img src="docs/images/dashboard-dark.jpg" alt="ShelfSense dashboard on Day 4 of the demo week: a drawn scene of both stores, the baseline's waste bin nearly full and ShelfSense's a third full; KPI cards showing 65.4% less waste; the shelf inventory with expiry countdowns, freshness and live prices; and the freshness scanner">
+</picture>
+
+Two simulated grocery stores serve the **same shoppers** through the **same weather** for a week. One
+runs on printed expiry dates, the other on ShelfSense. In the demo week ShelfSense throws away
+**69% less food**: 64.0 kg instead of 207.6 kg.
+
+> [!TIP]
+> Try the [live demo](https://shelfsense-tau.vercel.app) without an account: choose **Continue as guest**. The API is on a
+> free tier, so the first load can take up to a minute.
+
+Built for the **FoodSphere AI** domain (food-waste reduction in retail).
 
 ## The problem
 
@@ -16,187 +38,215 @@ Grocery stores price and reorder fresh food by the date printed on the label. Bu
 of strawberries spoils long before its date, a rainy day empties the shop, and a flat "50% off on
 the last day" comes too late. The result is food in the bin and margin lost.
 
-## What ShelfSense does
+## The solution
 
-ShelfSense watches what is actually happening on the shelf and acts on it every hour:
+ShelfSense watches what is happening on the shelf and acts on it every hour.
 
-- **Sees spoilage early.** A vision agent grades shelf photos (bruising, mould, ripening) and
-  shortens the remaining shelf life of the damaged batch.
-- **Forecasts demand.** Weather, weekday pattern, foot traffic and current price feed an hourly
-  forecast for every product, corrected through the day by what has actually sold so far.
-- **Prices dynamically.** Electronic shelf labels mark items down just enough to sell them before
-  they spoil, with a price floor, and every price comes with its formula.
-- **Orders smarter.** Purchase orders are throttled when shelves are already full or the weather
-  turns.
-- **Rescues the rest.** Short-dated leftovers become discounted *Flash Surplus Mystery Boxes*
-  (keeping ethylene producers away from sensitive produce).
-
-To prove it, ShelfSense runs a **twin-store simulation**: two stores serve the *same shoppers*
-through the *same weather* for a 7-day, 168-hour week. One runs on printed dates, the other on
-ShelfSense, and the dashboard shows the difference live.
-
-| | Store A — baseline | Store B — ShelfSense |
+| | Baseline store | ShelfSense store |
 |---|---|---|
-| Ordering | Fixed order-up-to level | Weather- and weekday-adjusted forecast, throttled orders |
-| Shelf life | Printed date | Effective-age model; camera scans recalibrate damaged batches |
-| Pricing | 50% off on the last printed day | Elasticity-based markdown sized to the sales gap, with a price floor |
-| Leftovers | Binned | Flash Surplus Mystery Boxes, ethylene-aware |
+| **Shelf life** | Printed date | Effective-age model; camera scans shorten the life of damaged batches |
+| **Demand** | Fixed level | Hourly forecast from weather, weekday, traffic and price, corrected by today's sales |
+| **Pricing** | 50% off on the last printed day | Markdown sized to sell the stock before it spoils, with a price floor |
+| **Ordering** | Fixed order-up-to level | Orders throttled when shelves are full or the weather turns |
+| **Leftovers** | Binned | Discounted *Flash Surplus Mystery Boxes* that keep ethylene producers away from sensitive produce |
 
 ## Results
 
-| Run | Waste reduction | Food diverted | CO₂e avoided | Margin recovered |
-|---|---|---|---|---|
-| Demo script (seed 42: rainstorm, cold-chain delay, damaged-strawberry scan) | **69.2%** | 143.6 kg | 185.0 kg | $817.65 |
-| Benchmark (seeds 1–20, no events) | **68.0% ± 7.9** | | | $1,050 avg |
-| Check on 40 other weeks (seeds 21–60, no events) | **64.1% ± 11.6** | | | $1,120 avg |
+| Run | Waste reduction | Margin recovered |
+|---|---|---|
+| **Demo week**: rainstorm, cold-chain delay and a damaged-strawberry scan (seed 42) | **69.2%** | $817.65 |
+| **Benchmark**: 20 calm weeks (seeds 1–20) | **68.0% ± 7.9** | $1,050 avg |
+| **Held-out check**: 40 other calm weeks (seeds 21–60) | **64.1% ± 11.6** | $1,120 avg |
 
-The target was ≥ 30%. Parameters are never tuned per seed. Read *Limitations* before quoting
-these numbers.
+The target was at least 30%. The demo week also kept 143.6 kg of food out of the bin and avoided 185.0 kg of
+CO₂e. Parameters are never tuned per seed. These are simulated results, so please read the
+[limitations](#limitations--read-before-quoting-the-numbers) before quoting them.
 
-**Which agent earns it?** Seeds 1–20, one mechanism at a time put back to the baseline's rule:
+### Which part earns it?
+
+Seeds 1–20, with one mechanism at a time put back to the baseline's rule:
 
 | | Disrupted week (demo events) | Calm week |
 |---|---|---|
-| Everything on | **71.6%** | **68.0%** |
+| **Everything on** | **71.6%** | **68.0%** |
 | Without surplus boxes | 48.7% | 45.1% |
 | Without dynamic pricing | 54.2% | 62.9% |
 | Without smart ordering | 56.3% | 52.1% |
 | Without camera checks | 58.6% | 68.0% (nothing is damaged, so nothing to see) |
 | Without learning from today's sales | 67.9% | 62.0% |
 
-**What if the assumptions are wrong?** If shoppers react half as much to discounts as ShelfSense
-believes, it still cuts waste by 62.5% in a disrupted week. With four pessimistic assumptions at
-once (half the reaction, boxes selling at a third of the rate, much noisier demand, every extra
-sale borrowed from later) it averages 36.0%, and the worst single week is 9.2%. The full tables are on the *Analytics*
-page; rebuild them with `uv run python -m scripts.build_evidence`.
+### What if the assumptions are wrong?
 
-![Analytics evidence tables in the dark theme: waste reduction with each mechanism switched off, and with each shopper assumption changed, against a dashed 30% target line](docs/evidence.jpg)
+If shoppers react half as much to discounts as ShelfSense believes, it still cuts waste by 62.5% in a
+disrupted week. With four pessimistic assumptions at once (half the reaction, boxes selling at a third
+of the rate, much noisier demand, every extra sale borrowed from later) it averages 36.0%, and the
+worst single week is 9.2%. The app shows the full tables on its Analytics page:
+
+![Analytics evidence tables: waste reduction with each mechanism switched off, and with each shopper assumption changed, against a dashed 30% target line](docs/images/evidence.jpg)
+
+## Screenshots
+
+**The week in motion.** The scene is drawn from live simulation data: weather, time of day, what is on
+each shelf and how full each bin is.
+
+![Demo week: the login screen, a guest dashboard running through a rainstorm and a cold-chain delay, a price formula opening, the dark theme, Bengali, and Analytics at 69% less waste](docs/images/demo.gif)
+
+| A rainstorm cuts foot traffic | The week is over |
+|---|---|
+| ![Both stores in heavy rain with few shoppers](docs/images/scene-storm.jpg) | ![Both stores at night: the baseline threw away 207.6 kg, ShelfSense 64.0 kg](docs/images/scene-end.jpg) |
+
+| Every price shows its formula | Agents log why they acted |
+|---|---|
+| ![Pricing page with electronic shelf labels and the salmon price formula open beside them](docs/images/pricing.jpg) | ![AI Agents page: a scanned photo with damage boxes, five agent cards and the reasoning log](docs/images/agents.jpg) |
+
+| Demand forecast | Twin-store analytics |
+|---|---|
+| ![Forecast page with store weather and a stock versus demand chart](docs/images/forecast.jpg) | ![Analytics page: cumulative waste for both stores and the comparison table](docs/images/analytics.jpg) |
+
+**On a phone**
+
+<p>
+<img src="docs/images/phone.jpg" alt="Phone dashboard in the dark theme" width="250">
+<img src="docs/images/phone-menu.jpg" alt="Phone menu listing every page" width="250">
+<img src="docs/images/phone-inventory.jpg" alt="Phone inventory page in the light theme" width="250">
+</p>
+
+<details>
+<summary><b>In Bengali (বাংলা), and the sign-in screen</b></summary>
+<br>
+
+![Dashboard with the interface in Bengali](docs/images/dashboard-bn.jpg)
+
+<img src="docs/images/signin.jpg" alt="Sign-in screen: create an account or continue as a guest" width="420"> <img src="docs/images/signin-bn.jpg" alt="The same sign-in screen in Bengali" width="420">
+
+</details>
 
 ## Features
 
-**Command-center dashboard**
-- The **shelf inventory** is the main panel: every product with its photo, units on shelf, expiry
-  countdown, freshness bar, Nutri-Score and live price, with *All / At risk / Discounted* filters.
-  Click a product to open its step-by-step price formula.
-- KPI cards (waste reduction, food diverted, CO₂e avoided, margin recovered) with 24-hour change
-  and sparklines.
-- **Freshness scanner**: scan the shelf and watch detections appear on the photo.
-- **Shelf health** donut (fresh / ageing / at risk units), **real-time alerts**, agent activity,
-  a demand-vs-stock chart and food-waste trend, and a waste-reduction gauge against the 30% target.
-- A week player with play, fast-forward and restart, plus disruption buttons (*Rainstorm*,
-  *Cold-chain delay*) to test how the system reacts.
-- Switch every shelf view between your store and its **baseline twin** with one click.
-
-**Pages**
-- **Inventory**: every product, with filters and *Export CSV*.
-- **Forecast**: expected sales for the next 24 hours per product.
-- **Pricing & Discounts**: shelf-label prices and the markdown formula behind each one.
-- **AI Agents**: the five agents, the shelf scanner (preset frames or your own photo) and the
-  reasoning log, where every line can be explained in plain words.
-- **Orders**: today's purchase orders vs the baseline's fixed reorder.
-- **Analytics**: the full twin-store comparison, with *Export CSV*, plus which agent earns the
-  result and how it holds up when the assumptions are wrong.
-- **Data Ingestion**: every data source and its offline fallback.
-- **Settings** and **Help**.
+**Store dashboard**
+- Live scene of both stores, KPI cards with 24-hour change, real-time alerts and a waste-reduction gauge.
+- Shelf inventory with expiry countdowns, freshness, Nutri-Score and live prices. Click a product to
+  see its price worked out step by step.
+- Play, pause or fast-forward the week, and trigger a *Rainstorm* or *Cold-chain delay* to see how the store reacts.
+- Pages for inventory, forecast, pricing, agents, orders, analytics and data sources, with CSV export.
 
 **AI you can check**
-- Five agents (vision, knowledge/RAG, demand, pricing, procurement) share one message bus, and
-  each logs *why* it acted, with numbers.
-- **The language model never sets a price, shelf life or order.** Those are plain arithmetic from
-  [`docs/SIMULATION_ENGINE.md`](docs/SIMULATION_ENGINE.md). The model only reads photos and
-  writes explanations.
-- **Explain in plain words**: answers are grounded in the log line's numbers, knowledge-graph
-  facts and cited sources. An answer that contains a number not found in them is rejected and
-  template text is shown instead.
-- Retrieval: contextual chunks, BM25 or Gemini embeddings, plus a small knowledge graph for
-  ethylene clashes (graph RAG).
-- Assumed values (such as price elasticities) are labelled as assumptions in the formula
-  inspector.
+- Five agents (vision, knowledge, demand, pricing, procurement) share one message bus, and each logs
+  why it acted, with numbers.
+- **The language model never sets a price, shelf life or order.** Those are plain arithmetic,
+  specified in [`SIMULATION_ENGINE.md`](docs/SIMULATION_ENGINE.md). The model only reads photos and writes
+  explanations.
+- *Explain in plain words* is grounded in the log line, a knowledge graph and cited sources. An answer
+  containing a number not found in them is rejected.
+- Assumed values, such as price elasticities, are labelled as assumptions in the interface.
 
 **Built for real use**
-- Accounts with email confirmation (6-digit code), or continue as a guest. Each account keeps its
-  own store and its simulated week between visits.
-- **English and Bengali (বাংলা)** interface, light and dark themes (follows the OS until you pick
-  one).
-- Phone layout with a hamburger menu, bottom tabs and collapsible dashboard sections.
-- **Runs fully offline**: no API keys, no internet. Every external call has a fallback (weather →
-  recorded snapshot, Gemini vision → cached results, embeddings → BM25).
-
-<details><summary>The same dashboard in Bengali</summary>
-
-![ShelfSense dashboard with the interface in Bengali, Day 4 of the demo week](docs/screenshot-bn.jpg)
-
-</details>
-
-<details><summary>Demo week in motion (GIF)</summary>
-
-![In the light theme, from the login screen to a guest dashboard; the demo-script week fast-forwards through a rainstorm and a cold-chain delay and a strawberry price formula opens, then the page switches to the dark theme and to Bengali for the rest of the week and ends on Analytics at 69% less waste and the evidence tables](docs/demo.gif)
-
-</details>
-
-Sign in, create an account, or continue as a guest:
-
-<img src="docs/signin.jpg" alt="Sign-in screen in the dark theme: create an account or continue as a guest" width="420"> <img src="docs/signin-bn.jpg" alt="The same sign-in screen in Bengali" width="420">
-
-On a phone:
-
-<img src="docs/phone.jpg" alt="Phone dashboard in the dark theme on Day 4: app bar with menu, alerts and profile; store toggle; week controls; the two-store scene; KPI cards; bottom tab bar" width="260"> <img src="docs/phone-menu.jpg" alt="The phone hamburger menu open, listing every page with language and theme buttons" width="260">
+- English and Bengali, light and dark themes, phone layout, and support for reduced motion.
+- Accounts with email confirmation keep your store and your week between visits, or continue as a guest.
+- Runs with no API keys and no internet. Weather, vision and search each have an offline fallback.
 
 ## How it works
 
-- `backend/app/sim/` — a pure, deterministic engine with no I/O: the same seed and events always
-  give identical output. The maths is specified in
-  [`docs/SIMULATION_ENGINE.md`](docs/SIMULATION_ENGINE.md).
-- Agents are thin wrappers around the engine that log their reasoning; an orchestrator runs them
-  each simulated hour.
-- FastAPI streams one tick per simulated hour over `/ws/sim`; React + Zustand render the UI.
-- Stack: Python 3.12, FastAPI, NumPy · React 18, TypeScript, Vite, Tailwind, Recharts · Google
-  Gemini (optional) or a local model via Ollama / llama.cpp. Free tiers only.
+```mermaid
+flowchart LR
+  subgraph Inputs
+    W[Weather]
+    P[Shelf photos]
+    K[Food-safety sources]
+    S[Sales patterns]
+  end
+  subgraph Agents
+    D[Demand]
+    V[Vision]
+    R[Knowledge]
+    C[Pricing]
+    O[Procurement]
+  end
+  E[["Simulation engine<br/>pure and deterministic"]]
+  W --> D
+  S --> D
+  P --> V
+  K --> R
+  D --> E
+  V --> E
+  C --> E
+  O --> E
+  R -. citations .-> L
+  E --> API[FastAPI]
+  E --> L[Reasoning log]
+  L --> API
+  API -- "WebSocket, one update per simulated hour" --> UI[React dashboard]
+```
 
-Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (with a decisions log). AI details:
-[`docs/AI_PIPELINE.md`](docs/AI_PIPELINE.md). Prompts: [`docs/PROMPT_LIBRARY.md`](docs/PROMPT_LIBRARY.md).
+- **Deterministic:** the same seed and events always give the same week, so every result can be reproduced.
+- **Pure engine:** `backend/app/sim/` does no I/O. Agents are thin wrappers that run it each hour and log their reasoning.
+- **Retrieval:** contextual chunks searched with BM25 or Gemini embeddings, plus a small knowledge graph for ethylene clashes.
 
-## Run it locally
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.12, FastAPI, Pydantic v2, NumPy, WebSockets |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Zustand, Recharts |
+| AI (optional) | Google Gemini, or a local model through Ollama or llama.cpp |
+| Data | FoodKeeper, Open Food Facts, Favorita, NOAA, DuckDB and Parquet exports |
+| Quality | pytest, ruff, oxlint, GitHub Actions |
 
-Needs Python 3.12 with [uv](https://docs.astral.sh/uv/) and Node 20+. No API keys required.
+## Quick start
+
+You need Python 3.12 with [uv](https://docs.astral.sh/uv/), and Node 20.19+ or 22.12+. No API keys are required.
 
 ```bash
-# backend  (http://localhost:8000)
-cd backend
+git clone https://github.com/jasondhaki/shelfsense.git
+cd shelfsense/backend
 uv sync
 uv run uvicorn app.main:app --reload --port 8000
+```
 
-# frontend (http://localhost:5173, proxies /api and /ws to :8000)
-cd frontend
+In a second terminal:
+
+```bash
+cd shelfsense/frontend
 npm install
 npm run dev
 ```
 
-Weather: `WEATHER_PROVIDER=open_meteo` shows Dhaka weather (no key); `uv run python -m scripts.snapshot_open_meteo`
-rebuilds the simulation's weather snapshot for that location. Product photos are Unsplash
-(credits in `frontend/public/products/CREDITS.md`).
+Open http://localhost:5173 and choose **Continue as guest**. To replay the demo week, press restart,
+choose **Demo script**, then fast-forward.
 
-Headless run: `cd backend && uv run python -m app.sim.cli --hours 168 --seed 42 --scenario demo`
-(`--seeds 1-20` for the benchmark, `--seeds 1-20 --calibrate` for Store A vs FAO waste rates).
+### Run the simulation without the UI
 
-Tests and checks: `uv run pytest -q` (100 tests) · `npm run typecheck && npm run lint && npm run build`.
+```bash
+cd backend
+uv run python -m app.sim.cli --hours 168 --seed 42 --scenario demo   # the demo week
+uv run python -m app.sim.cli --seeds 1-20                            # the benchmark
+uv run python -m app.sim.cli --seeds 1-20 --calibrate                # baseline store vs FAO waste rates
+uv run python -m scripts.build_evidence                              # rebuild the evidence tables
+```
 
-### Optional: live AI
+### Tests and checks
 
-Copy `.env.example` to `.env`. With `VISION_MODE=live`, `GEMINI_API_KEY` and `GEMINI_VISION_MODEL`
-set, camera scans and uploads go to Gemini; with `GEMINI_EMBED_MODEL` set and
-`uv run python -m scripts.build_rag_index --vector`, retrieval uses embeddings. Without them the
-app uses cached scan results and BM25 keyword search, and says so in the UI.
+```bash
+cd backend && uv run pytest -q && uv run ruff check .
+cd frontend && npm run typecheck && npm run lint && npm run build
+```
 
-### Optional: plain-language explanations (Gemini or a local model)
+## Configuration
 
-Expand any agent log line and press **Explain in plain words**. `LLM_PROVIDER=gemini` uses your
-Gemini key; for a fully local model install [Ollama](https://ollama.com), `ollama pull qwen2.5:3b`,
-then set `LLM_PROVIDER=ollama` and `OLLAMA_MODEL=qwen2.5:3b`. Any OpenAI-compatible local server
-works too (llama.cpp's `llama-server`, LM Studio): `LLM_PROVIDER=openai_compat`,
-`OPENAI_COMPAT_URL`, `OPENAI_COMPAT_MODEL`. Without any of these it shows template text.
+Everything is optional. Copy [`.env.example`](.env.example) to `.env` to turn on live services.
 
-### MCP servers, automation, analytics
+| To use | Set |
+|---|---|
+| Live photo grading | `VISION_MODE=live`, `GEMINI_API_KEY`, `GEMINI_VISION_MODEL` |
+| Embedding search | `GEMINI_API_KEY`, `GEMINI_EMBED_MODEL`, then `uv run python -m scripts.build_rag_index --vector` |
+| Explanations from Gemini | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_TEXT_MODEL` (or the vision model) |
+| Explanations from Ollama | `LLM_PROVIDER=ollama`, `OLLAMA_MODEL=qwen2.5:3b` |
+| Explanations from llama.cpp or LM Studio | `LLM_PROVIDER=openai_compat`, `OPENAI_COMPAT_URL`, `OPENAI_COMPAT_MODEL` |
+| Dhaka weather | `WEATHER_PROVIDER=open_meteo` (no key); `scripts.snapshot_open_meteo` rebuilds the offline snapshot |
+
+Without these the app uses cached scans, keyword search and template text, and says so in the interface.
+
+<details>
+<summary><b>Integrations: MCP servers, report API, n8n, warehouse</b></summary>
+<br>
 
 - **MCP:** five read-only servers, all reusing the app's own modules —
   `shelfsense-sim` (run a week, benchmark seeds, price formula, list products),
@@ -221,6 +271,31 @@ works too (llama.cpp's `llama-server`, LM Studio): `LLM_PROVIDER=openai_compat`,
   same Postgres as `DATABASE_URL`) and `scripts.sync_neo4j` (the knowledge graph into Neo4j AuraDB
   Free or a local Neo4j). The app itself reads the committed files, so neither is required.
 
+</details>
+
+## Project structure
+
+```text
+shelfsense/
+├── backend/
+│   ├── app/sim/        deterministic simulation engine
+│   ├── app/            API, agents, retrieval, accounts, MCP servers
+│   ├── data/           seed data, knowledge base, cached results
+│   ├── scripts/        data builders, benchmarks, exports
+│   └── tests/
+├── frontend/src/       pages, zones, components, translations
+├── automation/n8n/     daily report workflow
+└── docs/               specifications and images
+```
+
+| Document | Covers |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | System design and the decisions log |
+| [Simulation engine](docs/SIMULATION_ENGINE.md) | The exact maths behind every number |
+| [AI pipeline](docs/AI_PIPELINE.md) · [Prompts](docs/PROMPT_LIBRARY.md) | Vision, retrieval and explanations |
+| [Backend](docs/BACKEND.md) · [Frontend](docs/FRONTEND.md) | API contracts, components, motion |
+| [Data sources](docs/DATA_SOURCES.md) | Where each dataset comes from |
+
 ## Data and credits
 
 | Source | Used for |
@@ -228,11 +303,13 @@ works too (llama.cpp's `llama-server`, LM Studio): `LLM_PROVIDER=openai_compat`,
 | USDA FSIS FoodKeeper (CC0) | Shelf lives (lower bound of storage range), citations |
 | Open Food Facts (ODbL) | Nutri-Score, packaging for 6 reference products |
 | Kaggle — Corporación Favorita | Weekday demand patterns (aggregates only, never raw rows) |
-| NOAA api.weather.gov | Weather snapshot (NYC) and the live header widget |
+| NOAA api.weather.gov | Weather snapshot (New York) and the live weather card |
+| Open-Meteo | Optional weather for a Dhaka store |
 | FAO (2011) Annex 4 | Retail waste rates, the calibration target for Store A |
 | Poore & Nemecek (2018) via Our World in Data | CO₂e per kg |
 | USDA AMS, UC Davis Postharvest Center | Ethylene producer / sensitive classes |
 | Unsplash (Zoshua Colah, Matt L, Radek Sochocki) | Camera frames |
+| Unsplash | Product photos ([credits](frontend/public/products/CREDITS.md)) |
 
 Details, licences and dates: [`backend/data/seed/CREDITS.md`](backend/data/seed/CREDITS.md) and
 [`frontend/public/frames/CREDITS.md`](frontend/public/frames/CREDITS.md).
