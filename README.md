@@ -12,6 +12,7 @@
 ![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Runs offline](https://img.shields.io/badge/runs-fully_offline-15803D)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0F7B57)](LICENSE)
 
 [**Live demo**](https://shelfsense-tau.vercel.app) · [Results](#results) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [Limitations](#limitations--read-before-quoting-the-numbers)
 
@@ -331,3 +332,8 @@ Details, licences and dates: [`backend/data/seed/CREDITS.md`](backend/data/seed/
   not a trained, validated grader.
 - **Sessions are in memory:** each browser tab gets its own simulation (up to 25 at once); a server restart
   or sleep on the free tier starts everyone over.
+
+## License
+
+The code is released under the [MIT License](LICENSE). Bundled data and photos keep their own
+licenses, listed under [Data and credits](#data-and-credits).
