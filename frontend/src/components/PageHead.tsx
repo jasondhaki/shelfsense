@@ -6,7 +6,7 @@ export default function PageHead({ title, lead, children }: { title: string; lea
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
-        <p className="max-w-[70ch] text-sm text-muted">{lead}</p>
+        <p className="max-w-[70ch] text-sm text-text/80">{lead}</p>
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>

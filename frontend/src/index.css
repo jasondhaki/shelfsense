@@ -130,19 +130,28 @@ body {
 /* page background (Backdrop.tsx) */
 .backdrop {
   --leaf: 15 90 62;
-  --leaf-a: 0.17;
+  --leaf-a: 0.26;
   --pool: 255 226 150;
   --pool-b: 150 226 188;
-  --pool-a: 0.5;
+  --pool-a: 0.75;
   --mote: 196 148 30;
 }
 .dark .backdrop {
   --leaf: 74 222 128;
-  --leaf-a: 0.13;
+  --leaf-a: 0.22;
   --pool: 24 120 76;
   --pool-b: 16 92 92;
-  --pool-a: 0.42;
+  --pool-a: 0.62;
   --mote: 190 242 100;
+}
+/* phones: the greeting sits right on the leaves */
+@media (max-width: 639px) {
+  .backdrop {
+    --leaf-a: 0.15;
+  }
+}
+.backdrop-still * {
+  animation-play-state: paused !important;
 }
 .light-pool {
   background: radial-gradient(closest-side, rgb(var(--pool) / var(--pool-a)), transparent);
@@ -164,7 +173,7 @@ body {
 .leaf-shade {
   color: rgb(var(--leaf));
   opacity: var(--leaf-a);
-  filter: blur(7px);
+  filter: blur(5px);
   transform-origin: 50% 0;
   will-change: transform;
   animation: sway 11s ease-in-out infinite alternate;
@@ -193,13 +202,13 @@ body {
 .mote {
   opacity: 0;
   background: rgb(var(--mote));
-  box-shadow: 0 0 10px 2px rgb(var(--mote) / 0.5);
+  box-shadow: 0 0 14px 4px rgb(var(--mote) / 0.55);
   animation: mote linear infinite;
 }
 @keyframes mote {
   20%,
   70% {
-    opacity: 0.85;
+    opacity: 1;
   }
   50% {
     transform: translate(46px, -26vh);

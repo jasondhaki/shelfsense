@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { useSim } from '../store/simStore'
 
 /** A stem with paired leaves, drawn once and reused at three sizes. */
 function Branch({ className }: { className: string }) {
@@ -22,10 +23,12 @@ const MOTES = [
 ] as const
 
 /** Page background: leaf shadows swaying in window light, with drifting pollen (fireflies in the
- *  dark theme). Decorative only. Blur is painted once; only transform and opacity animate. */
+ *  dark theme). Decorative only. Blur is painted once; only transform and opacity animate.
+ *  Holds still during fast-forward, when the data needs the frames. */
 export default function Backdrop() {
+  const fast = useSim((s) => s.snapshot?.status === 'playing' && s.snapshot.speed > 1)
   return (
-    <div className="backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
+    <div className={`backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden ${fast ? 'backdrop-still' : ''}`} aria-hidden>
       <div className="light-pool absolute -right-[10%] -top-[30%] h-[90vh] w-[70vw]" />
       <div className="light-pool light-pool-b absolute -bottom-[35%] left-[5%] h-[90vh] w-[65vw]" />
       <Branch className="-right-16 -top-24 h-[720px]" />
