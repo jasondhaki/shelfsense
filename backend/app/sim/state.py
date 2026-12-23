@@ -19,6 +19,8 @@ AGENTS = (
     "PROCUREMENT_AGENT",
 )
 
+STORE_B_MECHANISMS = ("ordering", "pricing", "boxes", "vision")
+
 
 def sim_time(tick: int) -> str:
     return f"D{tick // 24 + 1} {tick % 24:02d}:00"
@@ -69,7 +71,7 @@ class SimConfig:
     rain_duration_h: int = 12
     humidity_spike_mult: float = 1.78
     cold_chain_sl_mult: float = 0.70
-    bundle_rsl_threshold_h: float = 8
+    bundle_rsl_threshold_h: float = 24  # a full trading day to sell a box (was 8, §6)
     bundle_discount: float = 0.65
     bundle_base_rate_per_h: float = 1.5
     store_a_par_mult: float = 1.25  # calibrated vs FAO retail waste (= spec default)
@@ -91,8 +93,15 @@ class SimConfig:
         0.5  # at most this share of an hour's base demand repays the debt
     )
     demand_daily_cv: float = 0.3  # day-level forecast error, Gamma(mean 1) per SKU-day (assumed)
+    learn_demand: bool = True  # Store B corrects today's forecast from today's sales (§4.5)
+    # Shoppers' real ε ÷ the ε Store B prices with; ≠ 1 tests a wrong belief (§14)
+    true_elasticity_mult: float = 1.0
+    # Ablation (§14): Store B mechanisms replaced by Store A's rule, any of STORE_B_MECHANISMS
+    disabled: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
+        if unknown := self.disabled - set(STORE_B_MECHANISMS):
+            raise ValueError(f"unknown Store B mechanism(s): {sorted(unknown)}")
         self.sku_by_id = {s.sku_id: s for s in self.skus}
         self.sku_index = {s.sku_id: i for i, s in enumerate(self.skus)}
         for s in self.skus:
@@ -148,6 +157,9 @@ class StoreState:
     waste_kg: float = 0.0
     written_off_usd: float = 0.0
     pull_debt: dict[str, float] = field(default_factory=dict)  # demand borrowed by past markdowns
+    seen: dict[str, tuple[int, float, float]] = field(
+        default_factory=dict
+    )  # sku -> (day, units sold, units expected) over today's in-stock hours (§4.5)
 
     def on_hand(self, sku_id: str) -> int:
         return sum(b.qty for b in self.batches[sku_id])

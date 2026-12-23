@@ -56,6 +56,7 @@ class FormulaBreakdown(BaseModel):
     inventory: int
     v_target: float
     v_forecast: float
+    demand_mult: float  # today's sales vs forecast, learned (1.0 = as forecast)
     delta_q_pct: float
     elasticity: float
     elasticity_is_assumed: bool = True
@@ -67,6 +68,22 @@ class FormulaBreakdown(BaseModel):
     risk: bool
     floor_bound: bool
     sources: list[str]
+
+
+class EvidenceArm(BaseModel):
+    id: str
+    waste_reduction_pct: float  # mean over seeds
+    waste_reduction_sd: float
+    waste_reduction_min: float
+    margin_usd: float  # mean net margin vs Store A
+    calm_reduction_pct: float | None = None  # same arm in a week without disruptions
+
+
+class Evidence(BaseModel):
+    seeds: str
+    ablation: list[EvidenceArm]  # demo events; first row = everything on
+    sensitivity: list[EvidenceArm]  # demo events, one assumption changed per row
+    benchmark: list[EvidenceArm]  # no events
 
 
 class PoRow(BaseModel):

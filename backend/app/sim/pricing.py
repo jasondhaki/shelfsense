@@ -76,6 +76,7 @@ def store_b_decision(state: SimState, sku: SkuConfig, tick: int) -> dict:
         "inventory": sum(b.qty for b in batches),
         "v_target": vt,
         "v_forecast": vf,
+        "demand_mult": demand.learned_mult(state, sku, tick // 24),
         "elasticity": sku.elasticity,
     }
 
@@ -84,8 +85,8 @@ def should_publish(p_new: float, p_current: float, p_base: float, hysteresis: fl
     return abs(p_new - p_current) / p_base >= hysteresis
 
 
-def store_a_price(state: SimState, sku: SkuConfig, now: int) -> float:
-    batches = state.a.batches[sku.sku_id]
+def store_a_price(state: SimState, sku: SkuConfig, now: int, store=None) -> float:
+    batches = (store or state.a).batches[sku.sku_id]
     if batches and printed_remaining(batches[0], sku.sl_nominal_hours, now) <= 24:
         return round(sku.base_price_usd * (1 - state.config.store_a_markdown), 2)
     return sku.base_price_usd
@@ -94,9 +95,12 @@ def store_a_price(state: SimState, sku: SkuConfig, now: int) -> float:
 # --- ESL display helpers (§5.2) -------------------------------------------------
 
 
-def forecast_24h(state: SimState, sku: SkuConfig, tick: int, price: float) -> float:
+def forecast_24h(
+    state: SimState, sku: SkuConfig, tick: int, price: float, expected=demand.outlook
+) -> float:
+    """Store B's view by default; pass `demand.lam_sum` for the plain forecast (Store A)."""
     m = demand.price_mult(price, sku, state.config.max_demand_mult, state.config.demand_model)
-    return demand.lam_sum(state, sku, tick, 24) * m
+    return expected(state, sku, tick, 24) * m
 
 
 def surplus_risk_units(
@@ -109,6 +113,7 @@ def surplus_risk_units(
 ) -> int:
     """Stock beyond expected sales within min(24 h, shelf life). Store B uses its known RSL;
     pass `store` + `horizon_h` (e.g. printed remaining) for Store A's view."""
+    expected = demand.lam_sum if store is state.a else demand.outlook
     store = store or state.b
     batches = store.batches[sku.sku_id]
     if not batches:
@@ -117,4 +122,4 @@ def surplus_risk_units(
         horizon_h = rsl_known(batches[0], beta_sku(state.beta_env, sku.weather_exposure))
     h = min(24, math.ceil(max(horizon_h, 0)))
     m = demand.price_mult(price, sku, state.config.max_demand_mult, state.config.demand_model)
-    return max(0, math.ceil(sum(b.qty for b in batches) - demand.lam_sum(state, sku, tick, h) * m))
+    return max(0, math.ceil(sum(b.qty for b in batches) - expected(state, sku, tick, h) * m))

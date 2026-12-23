@@ -34,7 +34,7 @@ def build_boxes(state: SimState, tick: int) -> list[LogDraft]:
             r = rsl_known(b, beta)
             if b.qty <= 0 or r <= 0 or r >= cfg.bundle_rsl_threshold_h:
                 continue
-            expected = demand.lam_sum(state, sku, tick, math.ceil(r)) * m_floor
+            expected = demand.outlook(state, sku, tick, math.ceil(r)) * m_floor
             if d.get("floor_bound") or b.qty > expected:
                 excess = b.qty - round(expected)
                 if excess > 0:

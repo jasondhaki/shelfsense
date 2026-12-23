@@ -20,6 +20,7 @@ from app.models.contracts import (
     ControlResponse,
     EventRequest,
     EventResponse,
+    Evidence,
     ExplainRequest,
     Explanation,
     FormulaBreakdown,
@@ -305,6 +306,12 @@ def sim_report(request: Request) -> Response:
 async def explain_log(body: ExplainRequest, request: Request) -> Explanation:
     """Plain-language, source-cited explanation of one agent log line (AI_PIPELINE §3)."""
     return await explain.explain(body, request.app.state.retriever, get_settings())
+
+
+@router.get("/evidence", response_model=Evidence)
+def evidence() -> Evidence:
+    """Precomputed ablation, sensitivity and benchmark runs (scripts/build_evidence.py)."""
+    return reports.evidence()
 
 
 @router.get("/report")

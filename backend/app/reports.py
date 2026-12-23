@@ -4,9 +4,17 @@ Deterministic (rule 1), so results are cached by their inputs."""
 import statistics
 from functools import lru_cache
 
+from app.models.contracts import Evidence
 from app.sim import kpi
-from app.sim.cli import load_config, run
+from app.sim.cli import SEED_DIR, load_config, run
 from app.sim.state import CYCLE_TICKS
+
+EVIDENCE_FILE = SEED_DIR.parent / "evidence.json"
+
+
+@lru_cache(maxsize=1)
+def evidence() -> Evidence:
+    return Evidence.model_validate_json(EVIDENCE_FILE.read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=64)

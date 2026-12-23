@@ -10,7 +10,7 @@ from app.models.contracts import (
     Kpis,
     PoRow,
 )
-from app.sim import kpi, pricing
+from app.sim import demand, kpi, pricing
 from app.sim.demand import storm_active
 from app.sim.shelf_life import beta_sku, printed_remaining, rsl_known
 from app.sim.state import SimState, SkuConfig
@@ -50,7 +50,7 @@ def esl_a(state: SimState) -> list[EslView]:
                 packaging=sku.off.get("packaging"),
                 ethylene=sku.off.get("ethylene"),
                 on_hand=on_hand,
-                forecast_24h=round(pricing.forecast_24h(state, sku, t, price), 1),
+                forecast_24h=round(pricing.forecast_24h(state, sku, t, price, demand.lam_sum), 1),
                 surplus_risk_units=pricing.surplus_risk_units(
                     state, sku, t, price, state.a, printed
                 ),

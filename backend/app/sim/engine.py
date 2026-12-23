@@ -62,14 +62,19 @@ def update_env(state: SimState, t: int) -> None:
 
 
 def _demand_log(state: SimState, t: int) -> LogDraft:
-    lams = {s.sku_id: demand.lam(state, s, t) for s in state.config.skus}
+    lams = {s.sku_id: demand.outlook(state, s, t, 1) for s in state.config.skus}
     top = sorted(lams.items(), key=lambda kv: -kv[1])[:3]
     msg = (
         f"Traffic ×{state.traffic:.2f}, RH {state.rh:.0f}% (β_env {state.beta_env:.2f}). "
         f"Expected {sum(lams.values()):.1f} units this hour; top: "
         + ", ".join(f"{k} {v:.1f}/h" for k, v in top)
     )
-    return LogDraft(t, "DEMAND_AGENT", "info", msg, {"lambda": lams, "traffic": state.traffic})
+    learned = {s.sku_id: demand.learned_mult(state, s, t // 24) for s in state.config.skus}
+    sid, m = max(learned.items(), key=lambda kv: abs(kv[1] - 1))
+    if abs(m - 1) >= 0.1:
+        msg += f". Today's sales so far correct the forecast most for {sid}: ×{m:.2f}"
+    data = {"lambda": lams, "traffic": state.traffic, "learned_mult": learned}
+    return LogDraft(t, "DEMAND_AGENT", "info", msg, data)
 
 
 def _price_step(state: SimState, t: int) -> list[LogDraft]:
@@ -80,6 +85,9 @@ def _price_step(state: SimState, t: int) -> list[LogDraft]:
         state.a.price[sid] = pricing.store_a_price(state, sku, t)
         d = pricing.store_b_decision(state, sku, t)
         state.pricing[sid] = d
+        if "pricing" in cfg.disabled:
+            state.b.price[sid] = pricing.store_a_price(state, sku, t, state.b)
+            continue
         if d["inventory"] == 0:  # §11: sold out → keep the label
             continue
         cur = state.b.price[sid]
@@ -109,7 +117,7 @@ def _take(batches: list[Batch], qty: int) -> int:
     return qty - left
 
 
-def _sell(state: SimState, store: StoreState, sid: str, qty: int, price: float) -> None:
+def _sell(state: SimState, store: StoreState, sid: str, qty: int, price: float) -> int:
     """Fresh-pickers take the newest units; everyone else buys FEFO (list is oldest-first)."""
     fresh = round(qty * state.config.fresh_picker_share)
     sold = _take(store.batches[sid][::-1], fresh)
@@ -117,6 +125,7 @@ def _sell(state: SimState, store: StoreState, sid: str, qty: int, price: float) 
     store.sold[sid] += sold
     store.revenue_usd += sold * price
     store.batches[sid] = [b for b in store.batches[sid] if b.qty > 0]
+    return sold
 
 
 def _waste(state: SimState, store: StoreState, sid: str, batch: Batch) -> None:
@@ -177,7 +186,7 @@ def step(state: SimState, queued: Iterable[events.Event] = ()) -> tuple[SimState
     if hour == DELIVERY_HOUR:
         logs += procurement.deliver(state, t)
     # 4. automatic camera sweep (Store B gains knowledge of camera-covered SKUs)
-    if t % cfg.auto_scan_every_h == 0:
+    if t % cfg.auto_scan_every_h == 0 and "vision" not in cfg.disabled:
         changed = []
         for sid in cfg.camera_skus:
             for b in state.b.batches.get(sid, []):
@@ -200,13 +209,18 @@ def step(state: SimState, queued: Iterable[events.Event] = ()) -> tuple[SimState
     # 6. pricing
     logs += _price_step(state, t)
     # 7. bundling
-    logs += bundling.build_boxes(state, t)
+    if "boxes" not in cfg.disabled:
+        logs += bundling.build_boxes(state, t)
     # 8. realised demand (common random numbers) + FEFO sales + box sales
     if is_open(t):
         for sku in cfg.skus:
             for store in (state.a, state.b):
-                d = demand.realised(state, store, sku, t, store.price[sku.sku_id])
-                _sell(state, store, sku.sku_id, d, store.price[sku.sku_id])
+                price = store.price[sku.sku_id]
+                d = demand.realised(state, store, sku, t, price)
+                sold = _sell(state, store, sku.sku_id, d, price)
+                demand.borrow(state, store, sku, sold, price)
+                if store is state.b and store.on_hand(sku.sku_id) > 0:
+                    demand.observe(state, store, sku, t, sold, price)
         bundling.sell_boxes(state, t)
     # 9. age, spoil, expire
     logs += _age_and_remove(state, t)

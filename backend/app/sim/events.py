@@ -89,7 +89,7 @@ def _vision_override(state: SimState, payload: dict, tick: int) -> list[LogDraft
     for store in (state.a, state.b):
         if store.batches[sid]:
             store.batches[sid][0].alpha_true = alpha
-    if state.b.batches[sid]:
+    if state.b.batches[sid] and "vision" not in state.config.disabled:
         inspect(state.b.batches[sid][0])
     return [
         LogDraft(

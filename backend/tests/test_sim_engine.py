@@ -265,7 +265,11 @@ def test_pull_forward_borrows_from_later_hours():
 
     state = engine.new_sim(load_config(1))
     sku = state.config.sku_by_id["STRW-01"]
-    demand.realised(state, state.b, sku, 10, sku.base_price_usd * 0.5)  # markdown hour
+    half = sku.base_price_usd * 0.5
+    demand.realised(state, state.b, sku, 10, half)
+    demand.borrow(state, state.b, sku, 0, half)  # sold out: nobody stocked up
+    assert state.b.pull_debt["STRW-01"] == 0
+    demand.borrow(state, state.b, sku, 5, half)
     assert state.b.pull_debt["STRW-01"] > 0
     debt = state.b.pull_debt["STRW-01"]
     demand.realised(state, state.b, sku, 11, sku.base_price_usd)  # full price: repays

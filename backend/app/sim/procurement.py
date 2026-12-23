@@ -23,8 +23,10 @@ def par_a(state: SimState, sku: SkuConfig) -> int:
     return math.ceil(state.config.store_a_par_mult * sku.base_daily_units * sku.delivery_every_days)
 
 
-def order_a(state: SimState, sku: SkuConfig, expected_sales: float = 0.0) -> int:
-    on_hand = max(0.0, state.a.on_hand(sku.sku_id) - expected_sales)
+def order_a(
+    state: SimState, sku: SkuConfig, expected_sales: float = 0.0, store: StoreState | None = None
+) -> int:
+    on_hand = max(0.0, (store or state.a).on_hand(sku.sku_id) - expected_sales)
     return max(0, math.ceil(par_a(state, sku) - on_hand))
 
 
@@ -53,7 +55,8 @@ def po_row(state: SimState, sku: SkuConfig, from_tick: int) -> dict:
     min_rsl = (day0 - from_tick) + CARRYOVER_MARGIN_H
     sellable = sum(b.qty for b in state.b.batches[sku.sku_id] if rsl_known(b, beta) >= min_rsl)
     before = demand.lam_sum(state, sku, from_tick, day0 - from_tick)
-    carry = max(0.0, sellable - before)
+    # Store B's own view of what still sells before the delivery uses today's learned demand
+    carry = max(0.0, sellable - demand.outlook(state, sku, from_tick, day0 - from_tick))
     ai = po_quantity(d_hat, carry, state.config.safety_z)
     open_hours = range(day0 + OPEN_HOUR, day0 + CLOSE_HOUR)
     modifier = sum(demand.traffic(state, h) for h in open_hours) / len(open_hours)
@@ -108,7 +111,7 @@ def receive(
         sl_true=sl,
         sl_known=sku.sl_nominal_hours,
     )
-    if cold_chain and store.name == "B":
+    if cold_chain and store.name == "B" and "vision" not in state.config.disabled:
         inspect(b)  # "immediate vision re-evaluation" on receipt
     store.batches[sku.sku_id].append(b)
     store.batches[sku.sku_id].sort(key=lambda x: x.received_tick)
@@ -126,6 +129,8 @@ def deliver(state: SimState, tick: int) -> list[LogDraft]:
         cold = sku.sku_id in state.cold_chain_pending
         qa = order_a(state, sku)
         qb = state.b.pending_order.pop(sku.sku_id, 0)
+        if "ordering" in state.config.disabled:
+            qb = order_a(state, sku, store=state.b)
         receive(state, state.a, sku, qa, tick, cold)
         receive(state, state.b, sku, qb, tick, cold)
         if cold and (qa or qb):

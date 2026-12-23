@@ -36,28 +36,74 @@ def lam_sum(state: SimState, sku: SkuConfig, start: int, hours: int) -> float:
     return sum(lam(state, sku, h) for h in range(start, start + max(0, hours)))
 
 
+def observe(state: SimState, store, sku: SkuConfig, tick: int, sold: int, price: float) -> None:
+    """Record one open hour of the store's own sales against its forecast (§4.5). Call only for
+    hours that ended with stock left: a sell-out hides the real demand."""
+    day, s, e = store.seen.get(sku.sku_id, (-1, 0.0, 0.0))
+    if day != tick // 24:
+        s = e = 0.0
+    cfg = state.config
+    e += lam(state, sku, tick) * price_mult(price, sku, cfg.max_demand_mult, cfg.demand_model)
+    store.seen[sku.sku_id] = (tick // 24, s + sold, e)
+
+
+def learned_mult(state: SimState, sku: SkuConfig, day: int) -> float:
+    """Posterior mean of the day's demand multiplier given Store B's sales so far (§4.5):
+    Gamma(k, k) prior with k = 1/CV², Poisson sales → (k + sold) / (k + expected)."""
+    cfg = state.config
+    seen = state.b.seen.get(sku.sku_id)
+    if not cfg.learn_demand or cfg.demand_daily_cv <= 0 or seen is None or seen[0] != day:
+        return 1.0
+    k = 1 / cfg.demand_daily_cv**2
+    return (k + seen[1]) / (k + seen[2])
+
+
+def outlook(state: SimState, sku: SkuConfig, start: int, hours: int) -> float:
+    """Store B's expected base-price sales: λ, with the rest of `start`'s day corrected by what
+    sold so far. Later days keep the plain forecast (day shocks are independent)."""
+    today = min(max(0, hours), 24 - start % 24)
+    return lam_sum(state, sku, start, today) * learned_mult(state, sku, start // 24) + lam_sum(
+        state, sku, start + today, hours - today
+    )
+
+
 def v_forecast(state: SimState, sku: SkuConfig, tick: int, rsl: float) -> float:
-    """Average λ over the wall-clock risk horizon H = ceil(RSL)."""
+    """Average expected sales over the wall-clock risk horizon H = ceil(RSL)."""
     h = math.ceil(rsl)
-    return lam_sum(state, sku, tick, h) / h if h > 0 else 0.0
+    return outlook(state, sku, tick, h) / h if h > 0 else 0.0
 
 
-def price_mult(price: float, sku: SkuConfig, max_mult: float, model: str = "linear") -> float:
+def price_mult(
+    price: float, sku: SkuConfig, max_mult: float, model: str = "linear", eps_mult: float = 1.0
+) -> float:
     r = price / sku.base_price_usd
-    m = r**sku.elasticity if model == "constant" else 1 + sku.elasticity * (r - 1)
+    eps = sku.elasticity * eps_mult
+    m = r**eps if model == "constant" else 1 + eps * (r - 1)
     return min(max(m, 0.0), max_mult)
 
 
-def realised(state: SimState, store, sku: SkuConfig, tick: int, price: float) -> int:
-    """Pull-forward: a share of markdown-induced extra demand is borrowed from later hours
-    (shoppers stock up, then buy less). Applies to both stores' markdowns."""
+def true_mult(state: SimState, sku: SkuConfig, price: float) -> float:
+    """How shoppers really respond to the price (Store B assumes true_elasticity_mult = 1)."""
     cfg = state.config
+    return price_mult(price, sku, cfg.max_demand_mult, cfg.demand_model, cfg.true_elasticity_mult)
+
+
+def realised(state: SimState, store, sku: SkuConfig, tick: int, price: float) -> int:
+    """This hour's demand, less what earlier markdowns already pulled forward."""
     base = lam(state, sku, tick) * day_shock(state, sku, tick)
-    m = price_mult(price, sku, cfg.max_demand_mult, cfg.demand_model)
     debt = store.pull_debt.get(sku.sku_id, 0.0)
-    repay = min(debt, base * cfg.pull_forward_repay_max)
-    store.pull_debt[sku.sku_id] = debt - repay + cfg.pull_forward_share * base * max(0.0, m - 1)
-    return rng.poisson_inv_cdf(_u(state, sku, tick), max(0.0, base * m - repay))
+    repay = min(debt, base * state.config.pull_forward_repay_max)
+    store.pull_debt[sku.sku_id] = debt - repay
+    mean = max(0.0, base * true_mult(state, sku, price) - repay)
+    return rng.poisson_inv_cdf(_u(state, sku, tick), mean)
+
+
+def borrow(state: SimState, store, sku: SkuConfig, sold: int, price: float) -> None:
+    """Pull-forward: a share of the units sold only because of the markdown is borrowed from
+    later hours (shoppers stock up, then buy less). Units nobody could buy borrow nothing."""
+    m = true_mult(state, sku, price)
+    if sold and m > 1:
+        store.pull_debt[sku.sku_id] += state.config.pull_forward_share * sold * (m - 1) / m
 
 
 def _u(state: SimState, sku: SkuConfig, tick: int) -> float:
@@ -71,9 +117,3 @@ def day_shock(state: SimState, sku: SkuConfig, tick: int) -> float:
     return rng.gamma_mean1(
         cfg.demand_daily_cv, cfg.seed, "demand_shock", cfg.sku_index[sku.sku_id], tick // 24
     )
-
-
-def true_mean(state: SimState, sku: SkuConfig, tick: int, price: float) -> float:
-    cfg = state.config
-    m = price_mult(price, sku, cfg.max_demand_mult, cfg.demand_model)
-    return lam(state, sku, tick) * day_shock(state, sku, tick) * m
