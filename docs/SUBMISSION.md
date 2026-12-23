@@ -1,14 +1,14 @@
 # Submission answers — ShelfSense
 
 Ready-to-paste answers for the hackathon form, in the order of `project_submission_scoring_rubric.md`.
-Everything here is true of the repository as of 2026-11-18; items marked **TODO (you)** need
+Everything here is true of the repository as of 2026-12-23; items marked **TODO (you)** need
 information only the team has. Don't claim tools that weren't used.
 
 ## 1. Basics
 
 - **Project name:** ShelfSense
-- **Elevator pitch:** Twin-store grocery simulation: AI-priced, vision-checked shelves waste 50–58% less perishable food than printed-date stores.
-- **Public summary:** ShelfSense runs two grocery stores side by side on the same shoppers and weather for a simulated week. Store A orders and prices by the printed date; Store B uses ShelfSense: weather-adjusted demand, camera-recalibrated shelf life (Gemini vision), elasticity-based markdowns, ethylene-aware surplus boxes and throttled purchase orders. Every decision is logged with its formula and a cited source (USDA FoodKeeper, UC Davis, FAO), and can be explained in plain words by Gemini or a local Ollama model. Over 20 seeds Store B wastes 57.8% ± 8.5 less food; the demo week 50.0% less, 106.6 kg diverted, 150.7 kg CO₂e avoided. English and Bengali UI, light and dark themes, works with no API keys.
+- **Elevator pitch:** Twin-store grocery simulation: AI-priced, vision-checked shelves waste about two-thirds less perishable food than printed-date stores.
+- **Public summary:** ShelfSense runs two grocery stores side by side on the same shoppers and weather for a simulated week. Store A orders and prices by the printed date; Store B uses ShelfSense: weather-adjusted demand, camera-recalibrated shelf life (Gemini vision), elasticity-based markdowns, ethylene-aware surplus boxes and throttled purchase orders. Every decision is logged with its formula and a cited source (USDA FoodKeeper, UC Davis, FAO), and can be explained in plain words by Gemini or a local Ollama model. Over 20 seeds Store B wastes 68.0% ± 7.9 less food (64.1% ± 11.6 on 40 further check seeds); the demo week 69.2% less, 143.6 kg diverted, 185.0 kg CO₂e avoided. English and Bengali UI, light and dark themes, works with no API keys.
 - **Domain:** FoodSphere AI (food-waste reduction in retail)
 - **Challenge:** **TODO (you)** — the challenge name from the form.
 - **Problem statement:** Supermarkets bin perishable food by the printed date, not by its real condition. FAO (2011) estimates North American retail loses up to 12% of fresh fruit and vegetables and 9% of seafood; the date on a pack ignores how it was actually handled (a cold-chain delay, rain-driven humidity, bruising), so stores either discount too late or throw away food that was still good. Ordering is a fixed order-up-to level that ignores weather and weekday demand, so the excess is built in before the week starts. Store managers have no way to see, per product and per hour, how much shelf life is really left, what price would sell it in time, or why a system recommends a markdown — so they don't trust automated pricing.
@@ -77,7 +77,7 @@ information only the team has. Don't claim tools that weren't used.
 - **MCP servers used / clients:** Claude Code is the MCP host (`.mcp.json`). **TODO (you):** list other MCP servers you used while building (e.g. a browser or Vercel/Render server) only if you did.
 - **MCP reuse notes:** all five servers reuse the app's own modules (`reports.week_report`, `Retriever`, `explain`, the vision fixtures and α formula, the demand model, the weather services, the warehouse export) so MCP answers match the API and UI exactly.
 - **Fine-tuning / adaptation:** none — adaptation is by retrieval (RAG), prompt design and a hand-reviewed fixture set; vision fixtures were generated live then reviewed.
-- **Evaluation:** retrieval eval on 30 labelled queries (hit@3, MRR; BM25 contextual 0.967 / 0.916, plain 1.0 / 0.839, vector 1.0 / 0.983); vision replies schema-validated; the simulation is evaluated over seeds 1–20 (57.8% ± 8.5) and calibrated against FAO; 90 backend tests in CI.
+- **Evaluation:** retrieval eval on 30 labelled queries (hit@3, MRR; BM25 contextual 0.967 / 0.916, plain 1.0 / 0.839, vector 1.0 / 0.983); vision replies schema-validated; the simulation is evaluated over seeds 1–20 (68.0% ± 7.9) and re-checked on seeds 21–60 (64.1% ± 11.6), with an ablation per mechanism and a sensitivity analysis of the assumptions (`scripts/build_evidence.py`, shown on the Analytics page), and calibrated against FAO; 100 backend tests in CI.
 - **Guardrails / safety / privacy:** LLMs can't change state; vision output schema-validated with fallback; explanation answers rejected if they contain a number not in the context; snippets marked as non-instructions; upload size/type checks (5 MB, JPEG/PNG magic bytes); request-size cap; rate limits on auth; offline mode never sends data out.
 - **Open-source AI tools:** google-genai SDK, MCP Python SDK, Ollama, llama.cpp, open-weight Qwen2.5 / DeepSeek-R1 / Llama 3.2 / Gemma 3, DuckDB, NumPy BM25/vector retriever (own code).
 

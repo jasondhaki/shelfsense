@@ -106,7 +106,7 @@ Each card:
 
 ### Zone D — `ExecutionModules.tsx`
 - Tab 1 **Procurement**: table with the 7 columns from SIMULATION_ENGINE §7.4. Highlight rows changed by a weather event (lime flash) and show a "cut by rainstorm" tag.
-- Tab 2 **Flash Surplus Bundles**: cards per box — contents, `$X.XX (−65%)`, countdown to expiry, status. Empty state: "No bundles yet — boxes appear when an item drops below 8 h shelf life and price cuts alone can't clear it."
+- Tab 2 **Flash Surplus Bundles**: cards per box — contents, `$X.XX (−65%)`, countdown to expiry, status. Empty state: "No bundles yet — boxes appear when an item drops below 24 h shelf life and price cuts alone can't clear it."
 - Below tabs (or a third tab if space is tight): Recharts `LineChart` of cumulative waste kg, Store A (baseline grey) vs Store B (accent), x-axis = sim day/hour.
 
 ### Zone E — `AgentLog.tsx`

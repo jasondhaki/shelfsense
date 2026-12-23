@@ -46,6 +46,7 @@ All under `/api`. JSON in/out. Errors: `{"error": {"code": "...", "message": "..
 | POST | `/sim/events` | `{type: "rainstorm"\|"cold_chain_delay", payload?: {...}}` | `{queued: true, apply_at_tick}` | Applied at the start of the next tick. |
 | GET | `/sim/skus/{sku_id}/formula` | — | `FormulaBreakdown` | Values behind the current price (Zone C drawer). |
 | POST | `/vision/scan` | multipart: `frame_id` (`frame1..3`) **or** `file` (jpg/png ≤ 5 MB), optional `sku_hint` | `VisionScanResult` | See AI_PIPELINE.md. |
+| GET | `/evidence` | — | `Evidence` | Precomputed ablation, sensitivity and benchmark runs (SIMULATION_ENGINE §14). |
 | GET | `/meta/architecture` | — | `{nodes, edges}` | Feeds the System Architecture modal (live status per node). |
 | GET | `/meta/weather` | — | `WeatherNow` | Header widget. |
 | POST | `/auth/signup` | `{email, password (≥ 8), name, store}` | `201 {token, user}` | `409` if the email exists. |

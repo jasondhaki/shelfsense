@@ -23,7 +23,7 @@ ShelfSense watches what is actually happening on the shelf and acts on it every 
 - **Sees spoilage early.** A vision agent grades shelf photos (bruising, mould, ripening) and
   shortens the remaining shelf life of the damaged batch.
 - **Forecasts demand.** Weather, weekday pattern, foot traffic and current price feed an hourly
-  forecast for every product.
+  forecast for every product, corrected through the day by what has actually sold so far.
 - **Prices dynamically.** Electronic shelf labels mark items down just enough to sell them before
   they spoil, with a price floor, and every price comes with its formula.
 - **Orders smarter.** Purchase orders are throttled when shelves are already full or the weather
@@ -46,11 +46,31 @@ ShelfSense, and the dashboard shows the difference live.
 
 | Run | Waste reduction | Food diverted | CO₂e avoided | Margin recovered |
 |---|---|---|---|---|
-| Demo script (seed 42: rainstorm, cold-chain delay, damaged-strawberry scan) | **50.0%** | 106.6 kg | 150.7 kg | $769.71 |
-| Benchmark (seeds 1–20, no events) | **57.8% ± 8.5** | | | |
+| Demo script (seed 42: rainstorm, cold-chain delay, damaged-strawberry scan) | **69.2%** | 143.6 kg | 185.0 kg | $817.65 |
+| Benchmark (seeds 1–20, no events) | **68.0% ± 7.9** | | | $1,050 avg |
+| Check on 40 other weeks (seeds 21–60, no events) | **64.1% ± 11.6** | | | $1,120 avg |
 
 The target was ≥ 30%. Parameters are never tuned per seed. Read *Limitations* before quoting
 these numbers.
+
+**Which agent earns it?** Seeds 1–20, one mechanism at a time put back to the baseline's rule:
+
+| | Disrupted week (demo events) | Calm week |
+|---|---|---|
+| Everything on | **71.6%** | **68.0%** |
+| Without surplus boxes | 48.7% | 45.1% |
+| Without dynamic pricing | 54.2% | 62.9% |
+| Without smart ordering | 56.3% | 52.1% |
+| Without camera checks | 58.6% | 68.0% (nothing is damaged, so nothing to see) |
+| Without learning from today's sales | 67.9% | 62.0% |
+
+**What if the assumptions are wrong?** If shoppers react half as much to discounts as ShelfSense
+believes, it still cuts waste by 62.5% in a disrupted week. With four pessimistic assumptions at
+once (half the reaction, boxes selling at a third of the rate, much noisier demand, every extra
+sale borrowed from later) it averages 36.0%, and the worst single week is 9.2%. The full tables are on the *Analytics*
+page; rebuild them with `uv run python -m scripts.build_evidence`.
+
+![Analytics evidence tables in the dark theme: waste reduction with each mechanism switched off, and with each shopper assumption changed, against a dashed 30% target line](docs/evidence.jpg)
 
 ## Features
 
@@ -74,7 +94,8 @@ these numbers.
 - **AI Agents**: the five agents, the shelf scanner (preset frames or your own photo) and the
   reasoning log, where every line can be explained in plain words.
 - **Orders**: today's purchase orders vs the baseline's fixed reorder.
-- **Analytics**: the full twin-store comparison, with *Export CSV*.
+- **Analytics**: the full twin-store comparison, with *Export CSV*, plus which agent earns the
+  result and how it holds up when the assumptions are wrong.
 - **Data Ingestion**: every data source and its offline fallback.
 - **Settings** and **Help**.
 
@@ -103,13 +124,13 @@ these numbers.
 
 <details><summary>The same dashboard in Bengali</summary>
 
-![ShelfSense dashboard with the interface in Bengali, Day 4 after a shelf scan](docs/screenshot-bn.jpg)
+![ShelfSense dashboard with the interface in Bengali, Day 4 of the demo week](docs/screenshot-bn.jpg)
 
 </details>
 
 <details><summary>Demo week in motion (GIF)</summary>
 
-![In the light theme, from the login screen to a guest dashboard; the demo-script week fast-forwards through a rainstorm and a cold-chain delay and a strawberry price formula opens, then the page switches to the dark theme and to Bengali for the rest of the week and ends on Analytics at 50% less waste](docs/demo.gif)
+![In the light theme, from the login screen to a guest dashboard; the demo-script week fast-forwards through a rainstorm and a cold-chain delay and a strawberry price formula opens, then the page switches to the dark theme and to Bengali for the rest of the week and ends on Analytics at 69% less waste and the evidence tables](docs/demo.gif)
 
 </details>
 
@@ -158,7 +179,7 @@ rebuilds the simulation's weather snapshot for that location. Product photos are
 Headless run: `cd backend && uv run python -m app.sim.cli --hours 168 --seed 42 --scenario demo`
 (`--seeds 1-20` for the benchmark, `--seeds 1-20 --calibrate` for Store A vs FAO waste rates).
 
-Tests and checks: `uv run pytest -q` (92 tests) · `npm run typecheck && npm run lint && npm run build`.
+Tests and checks: `uv run pytest -q` (100 tests) · `npm run typecheck && npm run lint && npm run build`.
 
 ### Optional: live AI
 
@@ -222,7 +243,9 @@ Details, licences and dates: [`backend/data/seed/CREDITS.md`](backend/data/seed/
 - **Elasticities are assumed** (−1.4 to −2.2). Half of any markdown's extra sales is treated as
   borrowed from later hours (assumed share 0.5); real promotions in the Favorita data lift sales only
   1.02–1.36×. A constant-elasticity model is available (`--demand-model constant`) but swings
-  widely between seeds and does much worse (4.0% ± 33.3 vs 57.8% ± 8.5, seeds 1–20).
+  widely between seeds and does much worse in calm weeks (27.7% ± 26.7 vs 68.0% ± 7.9, seeds 1–20).
+- **Less waste costs some margin.** Learning from today's sales cuts waste further but marks down
+  harder on slow days: about $86 less margin per calm week than without it.
 - **Store A is calibrated, not observed.** Shopper behaviour (70% pick the freshest unit), delivery
   schedules and Store A's stock level (1.25 cycles) were set so its waste lands near FAO retail rates; cherry
   tomatoes (10-day FoodKeeper life) never expire in a 7-day run.

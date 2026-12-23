@@ -283,6 +283,11 @@ Final (local build 2026-11-16, demo scenario seed 42): waste reduction 65.6%, di
   (cached) → STRW-01 RSL 41.2 h → 17.5 h and repriced to the $2.00 floor next tick, FoodKeeper citation in the log.
 ```
 
+```
+2026-12-23 (demand learning, pull-forward fix, 24 h boxing window): demo seed 42: 69.2%, 143.6 kg, 185.0 kg CO2e, $817.65;
+  no events seeds 1–20: 68.0% ± 7.9, check seeds 21–60: 64.1% ± 11.6; constant-elasticity model 27.7% ± 26.7.
+```
+
 ## Backlog (after Phase 8, only if time allows)
 - [x] Per-session simulations (client id → its own SimState)
 - [x] Side-by-side Store A vs B ESL toggle

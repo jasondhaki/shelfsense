@@ -59,7 +59,7 @@ Illustrative starting values (Phase 1 uses these; Phase 2 replaces SL and daily 
 | Baby Spinach 5 oz | 0.142 | 3.99 | 2.00 | 96 | −1.7 | 45 | 0.8 | dinner |
 | Cherry Tomatoes 1 pt | 0.30 | 3.49 | 1.60 | 120 | −1.6 | 40 | 1.0 | toast |
 
-Global config (`SimConfig`): `seed`, `start_dow`, `traffic_rain_mult = 0.78`, `rain_duration_h = 12`, `humidity_spike_mult = 1.78`, `cold_chain_sl_mult = 0.70`, `bundle_rsl_threshold_h = 8`, `bundle_discount = 0.65`, `bundle_base_rate_per_h = 1.5`, `store_a_par_mult = 1.25`, `store_a_markdown = 0.50`, `safety_z = 1.0`, `max_demand_mult = 3.0`, `price_hysteresis = 0.02`, `auto_scan_every_h = 6`.
+Global config (`SimConfig`): `seed`, `start_dow`, `traffic_rain_mult = 0.78`, `rain_duration_h = 12`, `humidity_spike_mult = 1.78`, `cold_chain_sl_mult = 0.70`, `bundle_rsl_threshold_h = 24` (was 8; Decisions log 2026-12-23), `bundle_discount = 0.65`, `bundle_base_rate_per_h = 1.5`, `store_a_par_mult = 1.25`, `store_a_markdown = 0.50`, `safety_z = 1.0`, `max_demand_mult = 3.0`, `price_hysteresis = 0.02`, `auto_scan_every_h = 6`.
 
 ## 3. Shelf life
 
@@ -118,7 +118,7 @@ Baseline RH comes from the NOAA snapshot. A rainstorm sets `RH = min(98, RH_base
 - `dow_weight` averages 1.0 over the week.
 - `traffic(tick) = traffic_rain_mult` during a storm, else 1.0 (or the NOAA-derived modifier, §7.3).
 
-Realised demand also carries a day-level shock `s(sku, day) ~ Gamma(mean 1, CV = demand_daily_cv)` drawn from rng stream `"demand_shock"`, shared by both stores. **No forecast includes it** — it is the forecast error (Decisions log 2026-11-16).
+Realised demand also carries a day-level shock `s(sku, day) ~ Gamma(mean 1, CV = demand_daily_cv)` drawn from rng stream `"demand_shock"`, shared by both stores. **No forecast knows it in advance** — it is the forecast error (Decisions log 2026-11-16). Store B estimates it during the day from its own sales (§4.5).
 
 `V_forecast` for pricing is the **average over the risk horizon** `H = ceil(RSL_known)` hours:
 ```
@@ -142,6 +142,16 @@ Same `u` for both stores ⇒ any difference comes from policy, not luck. Impleme
 
 ### 4.4 Sales
 `sold = min(demand, on_hand)`, allocated **FEFO** (oldest `received_tick` first). Revenue += `sold × P`. Units in bundles are not on the shelf.
+
+### 4.5 Learning from today's sales (Store B)
+The day shock is `Gamma(k, 1/k)` with `k = 1/CV²` and sales are Poisson, so after `S` units sold where `E` were expected (`E = Σ λ × price_mult(P_B)` over today's open hours) the posterior mean is
+```
+learned_mult = (k + S) / (k + E)
+```
+It multiplies λ for the **rest of the same day** only (`demand.outlook`); shocks are independent between days, so tomorrow uses the plain forecast. Hours that end sold out are skipped: they hide the real demand. Used by `V_forecast`, boxing, carryover in the PO and the 24 h display. Off with `learn_demand = False`.
+
+### 4.6 Pull-forward
+Of `sold` units at multiplier `m > 1`, `(m − 1)/m` were sold only because of the markdown; `pull_forward_share` of those becomes debt, repaid from later hours' base demand (≤ `pull_forward_repay_max` of an hour). Based on units **sold**: a sold-out shelf borrows nothing.
 
 ## 5. Pricing (Store B)
 
@@ -272,3 +282,9 @@ Also track per store: units sold, revenue, units wasted, $ written off (`wasted 
 - `cli --hours 168` runs in < 2 s.
 - Across seeds 1–20 with **no events**, report mean ± std of waste reduction. Also run the scripted demo timeline (rain Day 2 10:00, cold-chain Day 3, thermal-anomaly scan Day 4). Record both in `docs/IMPLEMENTATION_PLAN.md`.
 - If the no-event mean is < 30%, **do not** tweak per-seed. Adjust global, defensible parameters (Store A par, safety z) and log the change and reason in the Decisions log.
+
+## 14. Evidence runs
+`scripts/build_evidence.py` writes `data/evidence.json` (served at `GET /api/evidence`):
+- **Ablation:** `SimConfig.disabled` ⊆ {`ordering`, `pricing`, `boxes`, `vision`} puts that Store B mechanism back to Store A's rule. All four off ⇒ the stores are identical (tested). `learn_demand` covers §4.5.
+- **Sensitivity:** `true_elasticity_mult` makes shoppers react differently from the ε Store B prices with; the other arms change one shopper assumption each. In the constant-elasticity, box-rate and demand-noise arms Store B's formulas use the changed value too.
+- **Check seeds:** 21–60, never used to choose parameters.
