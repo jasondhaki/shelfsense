@@ -5,7 +5,7 @@ import { useSim } from '../store/simStore'
 import EslMatrix from '../zones/EslMatrix'
 
 export default function Pricing() {
-  const bundles = useSim((s) => s.snapshot?.bundles ?? [])
+  const bundles = useSim((s) => s.snapshot?.bundles) ?? [] // default outside: a new [] per read loops React
   const newest = [...bundles].reverse().slice(0, 12)
   const listed = bundles.filter((b) => b.status === 'listed').length
   const t = useT()
