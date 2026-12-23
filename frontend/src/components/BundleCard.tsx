@@ -20,7 +20,7 @@ export default function BundleCard({ b }: { b: Bundle }) {
     >
       <div className="flex items-center justify-between text-[11px]">
         <span className="font-mono text-muted">{b.bundle_id}</span>
-        <span className={`flex items-center gap-1 ${s.cls}`}>
+        <span key={b.status} className={`stamp flex items-center gap-1 ${s.cls}`}>
           <s.Icon size={12} aria-hidden />
           {t(s.label)}
         </span>

@@ -6,6 +6,7 @@ import Gauge from '../components/Gauge'
 import InventoryTable from '../components/InventoryTable'
 import MobileSection from '../components/MobileSection'
 import StatCard from '../components/StatCard'
+import TwinStage from '../components/TwinStage'
 import { usd } from '../lib/format'
 import { activeAgents, AGENT_CHIPS, dayChange, deriveAlerts, series, type KpiKey } from '../lib/insights'
 import { useT } from '../lib/i18n'
@@ -88,6 +89,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
+      <TwinStage />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard
             label={t('Waste reduction')}
@@ -184,7 +186,7 @@ export default function Dashboard() {
                     <span className="font-bold">{kg.toFixed(1)} kg</span>
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-line" aria-hidden>
-                    <div className={`h-full rounded-full ${bar}`} style={{ width: `${(kg / Math.max(k.waste_kg_a, k.waste_kg_b, 1e-9)) * 100}%` }} />
+                    <div className={`h-full rounded-full transition-[width] duration-500 ${bar}`} style={{ width: `${(kg / Math.max(k.waste_kg_a, k.waste_kg_b, 1e-9)) * 100}%` }} />
                   </div>
                 </li>
               ))}

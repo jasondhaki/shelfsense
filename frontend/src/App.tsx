@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
 import FormulaDrawer from './components/FormulaDrawer'
+import Sprout from './components/Sprout'
 import WakingOverlay from './components/WakingOverlay'
 import MobileNav from './layout/MobileNav'
 import Sidebar from './layout/Sidebar'
@@ -121,7 +122,9 @@ function Shell() {
         <main className="mx-auto max-w-[1680px] space-y-5 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:py-5">
           <TopBar />
           <SimBar />
-          <Current />
+          <div key={page} className="page-in space-y-5">
+            <Current />
+          </div>
         </main>
       </div>
       <FormulaDrawer />
@@ -144,7 +147,7 @@ export default function App() {
     return (
       <div className="grid min-h-full place-items-center" role="status" aria-label={t('Signing you in')}>
         <div className="flex flex-col items-center gap-3 text-sm text-muted">
-          <div className="h-10 w-10 rounded-full border-4 border-mint border-t-accent motion-safe:animate-spin" />
+          <Sprout />
           {t('Signing you in… a sleeping free server can take up to a minute.')}
         </div>
       </div>

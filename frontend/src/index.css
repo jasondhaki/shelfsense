@@ -116,6 +116,271 @@ body {
   }
 }
 
+/* --- motion: each piece shows a change in the data or answers a press ---------------------- */
+
+.page-in {
+  animation: fade 0.18s ease-out;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* twin-store scene; --beat is one simulated hour */
+.stage-ease {
+  transition:
+    opacity var(--beat) linear,
+    transform var(--beat) ease-out,
+    fill var(--beat) linear;
+  transform-box: fill-box;
+  transform-origin: left;
+}
+.stage-spin {
+  transition: transform var(--beat) linear;
+}
+.stage-paused :is(.walk, .walk-bob, .leg, .rain) {
+  animation-play-state: paused !important;
+}
+.stars {
+  background-image:
+    radial-gradient(1.2px 1.2px at 30px 24px, #fff, transparent), radial-gradient(1px 1px at 96px 58px, #dbe7f5, transparent),
+    radial-gradient(1.4px 1.4px at 150px 16px, #fff, transparent), radial-gradient(1px 1px at 205px 74px, #dbe7f5, transparent),
+    linear-gradient(#0a1730, #27405c);
+  background-size:
+    230px 100px,
+    230px 100px,
+    230px 100px,
+    230px 100px,
+    100% 100%;
+}
+.bag-drop {
+  opacity: 0;
+  animation: bag 0.75s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+@keyframes bag {
+  from {
+    opacity: 0;
+    transform: translateY(-56px) rotate(-6deg);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--land));
+  }
+}
+.walk {
+  animation: walk linear infinite;
+}
+@keyframes walk {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(102%);
+  }
+}
+.walk-bob {
+  animation: bob 0.42s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+.leg {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: leg 0.42s ease-in-out infinite alternate;
+}
+.leg-b {
+  animation-direction: alternate-reverse;
+}
+@keyframes leg {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+/* parked out of sight unless it is driving */
+.truck-run {
+  transform: translateX(-120px);
+  animation: truck var(--truck) cubic-bezier(0.35, 0.1, 0.65, 0.9);
+}
+@keyframes truck {
+  40%,
+  60% {
+    transform: translateX(calc(50% - 43px));
+  }
+  to {
+    transform: translateX(102%);
+  }
+}
+.hazard {
+  animation: hazard 1s steps(2, jump-none) infinite;
+}
+@keyframes hazard {
+  to {
+    opacity: 0.15;
+  }
+}
+.rain {
+  background:
+    repeating-linear-gradient(100deg, transparent 0 21px, rgb(222 238 246 / 0.5) 21px 22px, transparent 22px 34px),
+    repeating-linear-gradient(98deg, transparent 0 46px, rgb(222 238 246 / 0.35) 46px 48px, transparent 48px 61px);
+  -webkit-mask: repeating-linear-gradient(#000 0 14px, transparent 22px 32px);
+  mask: repeating-linear-gradient(#000 0 14px, transparent 22px 32px);
+  animation: rain 0.32s linear infinite;
+}
+@keyframes rain {
+  to {
+    transform: translateY(32px);
+  }
+}
+.week-won {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* shelf-label prices */
+.roll-down {
+  animation: roll-down 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.roll-up {
+  animation: roll-up 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes roll-down {
+  from {
+    transform: translateY(-100%);
+    color: rgb(var(--c-warn));
+  }
+}
+@keyframes roll-up {
+  from {
+    transform: translateY(100%);
+    color: rgb(var(--c-accent));
+  }
+}
+
+/* scanner boxes close in on what they found, one after another */
+.box-lock {
+  animation: lock 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes lock {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+.stamp {
+  animation: stamp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.target-ring {
+  opacity: 0;
+  animation: ring 1.1s ease-out;
+}
+@keyframes ring {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+.agent-ping {
+  animation: ping-once 0.9s ease-out;
+}
+@keyframes ping-once {
+  from {
+    box-shadow: 0 0 0 0 rgb(var(--c-ok) / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 9px rgb(var(--c-ok) / 0);
+  }
+}
+.line-new {
+  animation: line-new 1.4s ease-out;
+}
+@keyframes line-new {
+  from {
+    background-color: rgb(var(--c-accent) / 0.16);
+  }
+}
+
+/* a notch at every midnight on the week bar */
+.week-days {
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 2px), rgb(var(--c-panel)) calc(100% / 7 - 2px) calc(100% / 7));
+}
+
+.sprout-stem {
+  stroke-dasharray: 1;
+  animation: stem 3.2s ease-out infinite;
+}
+.sprout-leaf {
+  animation: leaf 3.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+.sprout-leaf-b {
+  animation-delay: 0.25s;
+}
+@keyframes stem {
+  from {
+    stroke-dashoffset: 1;
+  }
+  30%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes leaf {
+  0%,
+  22% {
+    transform: scale(0);
+  }
+  50%,
+  88% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* phone menu slides in from its edge */
+.drawer[open] {
+  animation: drawer 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes drawer {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* theme.ts animates the clip; the default cross-fade would muddy it */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 :focus-visible {
   outline: 2px solid rgb(var(--c-accent));
   outline-offset: 2px;

@@ -57,12 +57,13 @@ export default function FreshnessHero() {
           return (
             <div
               key={i}
-              className={`absolute rounded-md border-2 ${s.border}`}
+              className={`box-lock absolute rounded-md border-2 ${s.border}`}
               style={{
                 left: rect.x + (xmin / 1000) * rect.w,
                 top: rect.y + (ymin / 1000) * rect.h,
                 width: ((xmax - xmin) / 1000) * rect.w,
                 height: ((ymax - ymin) / 1000) * rect.h,
+                animationDelay: `${i * 110}ms`,
               }}
               aria-hidden
             />

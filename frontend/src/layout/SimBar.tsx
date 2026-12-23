@@ -98,14 +98,18 @@ export default function SimBar() {
           </span>
         </div>
         <div
-          className="mt-1 h-1.5 overflow-hidden rounded-full bg-line"
+          className="relative mt-1 h-1.5 overflow-hidden rounded-full bg-line"
           role="progressbar"
           aria-label={t('Week progress')}
           aria-valuemin={0}
           aria-valuemax={CYCLE_TICKS}
           aria-valuenow={snap.tick}
         >
-          <div className="h-full rounded-full bg-accent" style={{ width: `${(snap.tick / CYCLE_TICKS) * 100}%` }} />
+          <div
+            className="h-full rounded-full bg-accent transition-[width] ease-linear"
+            style={{ width: `${(snap.tick / CYCLE_TICKS) * 100}%`, transitionDuration: playing && snap.speed === 1 ? '1s' : '.15s' }}
+          />
+          <div className="week-days absolute inset-0" aria-hidden />
         </div>
       </div>
 

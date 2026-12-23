@@ -66,7 +66,7 @@ export default function MobileNav() {
         ref={drawer}
         aria-label={t('Main')}
         onClick={(e) => e.target === e.currentTarget && drawer.current?.close()}
-        className="m-0 h-full max-h-none w-[min(84vw,320px)] max-w-none bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm lg:hidden"
+        className="drawer m-0 h-full max-h-none w-[min(84vw,320px)] max-w-none bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm lg:hidden"
       >
         <nav className="flex h-full flex-col bg-gradient-to-b from-forest-900 to-forest-950 px-4 py-4 text-white">
           <div className="flex items-center justify-between gap-2 text-white [&_.text-muted]:text-white/70">

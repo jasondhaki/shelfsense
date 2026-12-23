@@ -1,9 +1,9 @@
 import { AlertTriangle, Ban, Clock, Gift, Leaf, Package, TrendingDown } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
 import type { EslView, RiskState } from '../types/contracts'
 import { usd } from '../lib/format'
 import { useT, type Key } from '../lib/i18n'
 import { NUTRI } from '../lib/insights'
+import RollingPrice from './RollingPrice'
 
 const RIBBON: Record<Exclude<RiskState, 'ok'>, { label: Key; cls: string; Icon: typeof Ban }> = {
   surplus_risk: { label: 'Surplus risk', cls: 'bg-warn/15 text-warn', Icon: TrendingDown },
@@ -27,13 +27,13 @@ function StockBar({ esl }: { esl: EslView }) {
   return (
     <div>
       <div className="relative h-2 overflow-hidden rounded-sm bg-line" aria-hidden>
-        <div className="absolute inset-y-0 left-0 bg-baseline/70" style={{ width: pct(safe) }} />
+        <div className="absolute inset-y-0 left-0 bg-baseline/70 transition-[width] duration-300" style={{ width: pct(safe) }} />
         <div
-          className="absolute inset-y-0 bg-crit"
+          className="absolute inset-y-0 bg-crit transition-[left,width] duration-300"
           style={{ left: pct(safe), width: pct(esl.surplus_risk_units) }}
         />
         <div
-          className="absolute inset-y-[-2px] w-0.5 bg-text"
+          className="absolute inset-y-[-2px] w-0.5 bg-text transition-[left] duration-300"
           style={{ left: pct(esl.forecast_24h) }}
         />
       </div>
@@ -61,16 +61,7 @@ export default function EslCard({
   onOpen?: () => void
   baseline?: boolean
 }) {
-  const [flash, setFlash] = useState(false)
   const t = useT()
-  const prev = useRef(esl.current_price)
-  useEffect(() => {
-    if (prev.current === esl.current_price) return
-    prev.current = esl.current_price
-    setFlash(true)
-    const t = window.setTimeout(() => setFlash(false), 700)
-    return () => window.clearTimeout(t)
-  }, [esl.current_price])
 
   const ribbon =
     esl.risk_state === 'ok'
@@ -150,10 +141,8 @@ export default function EslCard({
               </span>
             </div>
           )}
-          <div
-            className={`font-mono text-3xl font-semibold leading-none tabular-nums transition-colors duration-700 ${flash ? 'text-accent' : 'text-text'}`}
-          >
-            {usd(esl.current_price)}
+          <div className="font-mono text-3xl font-semibold leading-none tabular-nums text-text">
+            <RollingPrice value={esl.current_price} />
           </div>
           {!baseline && (
             <div className="mt-1 font-mono text-[11px] tabular-nums text-muted">

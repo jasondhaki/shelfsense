@@ -27,7 +27,7 @@ export default function Pricing() {
         </div>
         {newest.length === 0 ? (
           <p className="mt-2 text-sm text-muted">
-            {t('No boxes yet. A box is made when an item drops below 8 hours of shelf life and price cuts alone can’t clear it.')}
+            {t('No boxes yet. A box is made when an item drops below 24 hours of shelf life and price cuts alone can’t clear it.')}
           </p>
         ) : (
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

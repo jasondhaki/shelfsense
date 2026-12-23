@@ -38,7 +38,9 @@ export default function Gauge({ value, target }: { value: number | null; target:
           strokeDasharray={`${C * ARC * v} ${C}`}
           transform="rotate(135 60 60)"
         />
-        <circle cx={tx} cy={ty} r="3.5" fill="rgb(var(--c-panel))" stroke="rgb(var(--c-warn))" strokeWidth="2" />
+        {/* mounts when the target is passed, so it rings once */}
+        {met && <circle className="target-ring" cx={tx} cy={ty} r="4" fill="none" stroke="rgb(var(--c-accent))" strokeWidth="2" style={{ transformOrigin: `${tx}px ${ty}px` }} />}
+        <circle cx={tx} cy={ty} r="3.5" fill="rgb(var(--c-panel))" stroke={met ? 'rgb(var(--c-accent))' : 'rgb(var(--c-warn))'} strokeWidth="2" />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-1">
         <span className="text-3xl font-extrabold tracking-tight">{value === null ? '—' : `${value.toFixed(1)}%`}</span>

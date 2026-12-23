@@ -44,7 +44,7 @@ export default function Agents() {
               <div className="flex items-center justify-between">
                 <span className={`text-sm font-bold ${c.tone}`}>{t(c.label)}</span>
                 <span className={`flex items-center gap-1 text-[11px] font-semibold ${on ? 'text-accent' : 'text-muted'}`}>
-                  <span className={`h-2 w-2 rounded-full ${on ? 'bg-ok' : 'bg-baseline/50'}`} aria-hidden />
+                  <span key={n} className={`h-2 w-2 rounded-full ${on ? 'agent-ping bg-ok' : 'bg-baseline/50'}`} aria-hidden />
                   {t(on ? 'Active' : 'Idle')}
                 </span>
               </div>

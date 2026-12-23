@@ -8,7 +8,10 @@ export default function ThemeToggle({ className = 'grid h-11 w-11 place-items-ce
   const dark = theme === 'dark'
   const t = useT()
   return (
-    <button type="button" className={className} onClick={toggle} aria-label={t(dark ? 'Switch to light theme' : 'Switch to dark theme')} title={t(dark ? 'Light theme' : 'Dark theme')}>
+    <button type="button" className={className} onClick={(e) => {
+        const b = e.currentTarget.getBoundingClientRect() // keyboard presses have no pointer position
+        toggle(b.x + b.width / 2, b.y + b.height / 2)
+      }} aria-label={t(dark ? 'Switch to light theme' : 'Switch to dark theme')} title={t(dark ? 'Light theme' : 'Dark theme')}>
       {dark ? <Sun size={22} aria-hidden strokeWidth={1.8} /> : <Moon size={22} strokeWidth={1.8} aria-hidden />}
     </button>
   )

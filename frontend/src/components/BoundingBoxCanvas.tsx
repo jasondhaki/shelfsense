@@ -25,12 +25,13 @@ export default function BoundingBoxCanvas({ src, alt, detections, scanning }: Pr
         return (
           <div
             key={i}
-            className={`absolute rounded-sm border-2 ${s.border}`}
+            className={`box-lock absolute rounded-sm border-2 ${s.border}`}
             style={{
               top: `${ymin / 10}%`,
               left: `${xmin / 10}%`,
               height: `${(ymax - ymin) / 10}%`,
               width: `${(xmax - xmin) / 10}%`,
+              animationDelay: `${i * 110}ms`,
             }}
           >
             <span

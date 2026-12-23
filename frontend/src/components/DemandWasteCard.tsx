@@ -96,8 +96,8 @@ export default function DemandWasteCard({ esl, chart }: { esl: EslView[]; chart:
                 labelFormatter={(_, p) => (p?.[0]?.payload as { full?: string } | undefined)?.full ?? ''}
               />
               <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="On shelf" name={t('On shelf')} fill={GREEN} radius={[4, 4, 0, 0]} maxBarSize={18} />
-              <Bar dataKey="Next 24 h demand" name={t('Next 24 h demand')} fill={VIOLET} radius={[4, 4, 0, 0]} maxBarSize={18} />
+              <Bar dataKey="On shelf" name={t('On shelf')} fill={GREEN} radius={[4, 4, 0, 0]} maxBarSize={18} animationDuration={250} />
+              <Bar dataKey="Next 24 h demand" name={t('Next 24 h demand')} fill={VIOLET} radius={[4, 4, 0, 0]} maxBarSize={18} animationDuration={250} />
             </BarChart>
           </ResponsiveContainer>
         ) : waste.length < 2 ? (

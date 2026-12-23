@@ -1,10 +1,12 @@
 import { AlertTriangle, ArrowRight, Clock, Tag } from 'lucide-react'
 import { useState } from 'react'
 import { usd } from '../lib/format'
+import { useReorder } from '../lib/useReorder'
 import { atRisk, freshness, NUTRI, productImg } from '../lib/insights'
 import { useT } from '../lib/i18n'
 import { useSim } from '../store/simStore'
 import type { EslView } from '../types/contracts'
+import RollingPrice from './RollingPrice'
 
 type Filter = 'all' | 'risk' | 'discounted'
 
@@ -29,7 +31,7 @@ function Fresh({ e }: { e: EslView }) {
   return (
     <div className="flex items-center gap-2" title={t('{h} h left of {n} h nominal shelf life', { h: e.rsl_hours.toFixed(1), n: e.shelf_life_hours })}>
       <div className="h-2 w-12 overflow-hidden rounded-full bg-line 2xl:w-20" aria-hidden>
-        <div className={`h-full rounded-full ${bar}`} style={{ width: `${f * 100}%` }} />
+        <div className={`h-full rounded-full transition-[width] duration-300 ${bar}`} style={{ width: `${f * 100}%` }} />
       </div>
       <span className="w-9 text-right text-sm font-semibold">{e.on_hand ? `${Math.round(f * 100)}%` : '—'}</span>
     </div>
@@ -58,6 +60,7 @@ export default function InventoryTable({ rows, limit, detailed = false, featured
     .filter((e) => (filter === 'risk' ? atRisk(e) : filter === 'discounted' ? e.markdown_pct > 0.005 : true))
     .sort((a, b) => (a.on_hand ? a.rsl_hours : 1e9) - (b.on_hand ? b.rsl_hours : 1e9))
     .slice(0, limit)
+  const list = useReorder<HTMLElement>(shown.map((e) => e.sku_id).join())
 
   const FILTERS: { id: Filter; label: string; Icon?: typeof Tag; iconCls?: string }[] = [
     { id: 'all', label: t('All items') },
@@ -66,7 +69,7 @@ export default function InventoryTable({ rows, limit, detailed = false, featured
   ]
 
   return (
-    <section aria-labelledby="inv-title" className={`zone flex flex-col ${featured ? 'p-4 ring-2 ring-accent/40 sm:p-5' : 'p-4'}`}>
+    <section ref={list} aria-labelledby="inv-title" className={`zone flex flex-col ${featured ? 'p-4 ring-2 ring-accent/40 sm:p-5' : 'p-4'}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="inv-title" className={featured ? 'text-lg font-extrabold tracking-tight sm:text-xl' : 'h-card'}>
@@ -122,7 +125,9 @@ export default function InventoryTable({ rows, limit, detailed = false, featured
                       <span className="font-bold text-warn">−{Math.round(e.markdown_pct * 100)}%</span>
                     </div>
                   )}
-                  <div className="text-base font-extrabold">{usd(e.current_price)}</div>
+                  <div className="text-base font-extrabold">
+                    <RollingPrice value={e.current_price} />
+                  </div>
                 </div>
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
@@ -138,7 +143,7 @@ export default function InventoryTable({ rows, limit, detailed = false, featured
             </>
           )
           return (
-            <li key={e.sku_id}>
+            <li key={e.sku_id} data-row={`card-${e.sku_id}`}>
               {which === 'B' ? (
                 <button
                   type="button"
@@ -177,6 +182,7 @@ export default function InventoryTable({ rows, limit, detailed = false, featured
               return (
                 <tr
                   key={e.sku_id}
+                  data-row={e.sku_id}
                   onClick={clickable ? () => openFormula(e.sku_id) : undefined}
                   className={`group ${clickable ? 'cursor-pointer' : ''}`}
                 >
@@ -233,7 +239,9 @@ export default function InventoryTable({ rows, limit, detailed = false, featured
                         <span className="font-bold text-warn">−{Math.round(e.markdown_pct * 100)}%</span>
                       </div>
                     )}
-                    <div className="text-lg font-extrabold">{usd(e.current_price)}</div>
+                    <div className="text-lg font-extrabold">
+                      <RollingPrice value={e.current_price} />
+                    </div>
                   </td>
                 </tr>
               )

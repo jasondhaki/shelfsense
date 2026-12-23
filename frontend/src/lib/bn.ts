@@ -201,8 +201,8 @@ export const BN = {
   'Flash surplus boxes': 'তাৎক্ষণিক উদ্বৃত্ত বক্স',
   '{n} listed now · {w} this week': 'এখন তালিকায় {n} · এই সপ্তাহে {w}',
   '(newest 12 shown)': '(সর্বশেষ 12টি দেখানো হলো)',
-  'No boxes yet. A box is made when an item drops below 8 hours of shelf life and price cuts alone can’t clear it.':
-    'এখনো কোনো বক্স নেই। কোনো পণ্যের শেলফ লাইফ 8 ঘণ্টার নিচে নামলে এবং শুধু দাম কমিয়ে তা বিক্রি করা না গেলে বক্স তৈরি হয়।',
+  'No boxes yet. A box is made when an item drops below 24 hours of shelf life and price cuts alone can’t clear it.':
+    'এখনো কোনো বক্স নেই। কোনো পণ্যের শেলফ লাইফ 24 ঘণ্টার নিচে নামলে এবং শুধু দাম কমিয়ে তা বিক্রি করা না গেলে বক্স তৈরি হয়।',
   'Electronic shelf labels': 'ইলেকট্রনিক শেলফ লেবেল',
   'Shelf labels': 'শেলফ লেবেল',
   'Baseline store': 'বেসলাইন দোকান',
@@ -553,4 +553,11 @@ export const BN = {
     'ড্যাশ রেখা: 30% লক্ষ্য। ± হলো সপ্তাহভেদে তারতম্য। অতিরিক্ত মুনাফা বেসলাইন দোকানের তুলনায়, বিঘ্নিত সপ্তাহে।',
   'Loading the benchmark…': 'বেঞ্চমার্ক লোড হচ্ছে…',
   'Couldn’t load the benchmark.': 'বেঞ্চমার্ক লোড করা যায়নি।',
+  // twin-store scene
+  'Both stores, live': 'দুই দোকান, সরাসরি',
+  'thrown away': 'ফেলে দেওয়া হয়েছে',
+  'Rainstorm: fewer shoppers reach either store': 'ঝড়বৃষ্টি: দুই দোকানেই ক্রেতা কম আসছে',
+  'A delivery is running warm: it will spoil before its label says': 'একটি চালান গরম হয়ে যাচ্ছে: লেবেলের তারিখের আগেই নষ্ট হবে',
+  'Same shoppers, {pct}% less food wasted': 'একই ক্রেতা, খাদ্য অপচয় {pct}% কম',
+  'See what earned it': 'কীভাবে হলো দেখুন',
 }

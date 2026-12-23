@@ -14,7 +14,7 @@ const TAG: Record<AgentName, { short: string; cls: string }> = {
   SYSTEM: { short: 'SYSTEM', cls: 'text-muted' },
 }
 
-function Line({ e }: { e: LogEntry }) {
+function Line({ e, fresh }: { e: LogEntry; fresh: boolean }) {
   const tag = TAG[e.agent]
   const head = (
     <>
@@ -26,9 +26,9 @@ function Line({ e }: { e: LogEntry }) {
       </span>
     </>
   )
-  if (!e.data) return <div className="px-3 py-0.5">{head}</div>
+  if (!e.data) return <div className={`px-3 py-0.5 ${fresh ? 'line-new' : ''}`}>{head}</div>
   return (
-    <details className="group px-3 py-0.5 open:bg-panel-2">
+    <details className={`group px-3 py-0.5 open:bg-panel-2 ${fresh ? 'line-new' : ''}`}>
       <summary className="cursor-pointer list-none marker:hidden">{head}</summary>
       <pre className="mt-1 max-h-48 overflow-auto rounded bg-bg p-2 text-[11px] text-muted">
         {JSON.stringify(e.data, null, 2)}
@@ -47,6 +47,7 @@ export default function AgentLog() {
   const t = useT()
 
   const shown = logs.filter((l) => filter.has(l.agent))
+  const latest = logs[logs.length - 1]?.tick
 
   useLayoutEffect(() => {
     if (pinned && box.current) box.current.scrollTop = box.current.scrollHeight
@@ -88,7 +89,7 @@ export default function AgentLog() {
         {shown.length === 0 ? (
           <p className="px-3 text-muted">{t('Press play to start the week. Agent decisions appear here.')}</p>
         ) : (
-          shown.map((e, i) => <Line key={`${e.tick}-${i}`} e={e} />)
+          shown.map((e, i) => <Line key={`${e.tick}-${i}`} e={e} fresh={e.tick === latest} />)
         )}
       </div>
       {!pinned && (
