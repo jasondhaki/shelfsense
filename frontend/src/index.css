@@ -219,6 +219,52 @@ body {
   }
 }
 
+/* sidebar and phone menu */
+.side-leaves {
+  --leaf: 74 222 128;
+  --leaf-a: 0.09;
+}
+.nav-pill {
+  box-shadow:
+    inset 3px 0 0 #4ade80,
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 6px 20px -8px rgb(74 222 128 / 0.45);
+  transition: transform 0.42s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.logo-leaf {
+  transform-origin: 20% 90%;
+}
+.group:hover .logo-leaf {
+  animation: plant-sway 0.5s ease-in-out 4 alternate;
+}
+.plant-leaf {
+  transform: scale(0);
+  transition: transform 0.7s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.plant-leaf-open {
+  transform: scale(1);
+}
+.plant-sway {
+  animation: plant-sway 3.4s ease-in-out infinite alternate;
+}
+@keyframes plant-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.plant-fruit {
+  transform-origin: 13px 3px;
+  animation: ripen 0.9s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+@keyframes ripen {
+  from {
+    transform: scale(0);
+  }
+}
+
 /* twin-store scene; --beat is one simulated hour */
 .stage-ease {
   transition:

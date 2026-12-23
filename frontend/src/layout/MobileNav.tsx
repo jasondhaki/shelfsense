@@ -1,5 +1,6 @@
 import { Leaf, LayoutGrid, Menu, X } from 'lucide-react'
 import { useRef } from 'react'
+import LeafBranch from '../components/LeafBranch'
 import LangToggle from '../components/LangToggle'
 import ThemeToggle from '../components/ThemeToggle'
 import { useT } from '../lib/i18n'
@@ -68,7 +69,11 @@ export default function MobileNav() {
         onClick={(e) => e.target === e.currentTarget && drawer.current?.close()}
         className="drawer m-0 h-full max-h-none w-[min(84vw,320px)] max-w-none bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm lg:hidden"
       >
-        <nav className="flex h-full flex-col bg-gradient-to-b from-forest-900 to-forest-950 px-4 py-4 text-white">
+        <nav className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-forest-900 to-forest-950 px-4 py-4 text-white [&>*:not(.side-leaves)]:relative">
+          <div className="side-leaves pointer-events-none absolute inset-0" aria-hidden>
+            <LeafBranch className="-right-32 -top-10 h-[520px]" />
+            <LeafBranch className="leaf-b -bottom-40 -left-32 h-[560px]" />
+          </div>
           <div className="flex items-center justify-between gap-2 text-white [&_.text-muted]:text-white/70">
             <Brand onHome={() => go('dashboard')} />
             <button type="button" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10" aria-label={t('Close menu')} onClick={() => drawer.current?.close()}>
