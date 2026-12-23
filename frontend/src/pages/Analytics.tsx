@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react'
 import { lazy, Suspense } from 'react'
+import EvidenceCard from '../components/EvidenceCard'
 import PageHead from '../components/PageHead'
 import { usd } from '../lib/format'
 import { useT } from '../lib/i18n'
@@ -76,10 +77,12 @@ export default function Analytics() {
             ))}
           </dl>
           <p className="mt-3 text-xs text-muted">
-            {t('Across seeds 1–20 with no disruptions the reduction averages 57.8% ± 8.5. Elasticities and the pull-forward share are assumptions, so treat these as simulated results.')}
+            {t('This is one simulated week. Elasticities and the pull-forward share are assumptions; the tables below show how much they matter.')}
           </p>
         </section>
       </div>
+
+      <EvidenceCard />
     </>
   )
 }

@@ -51,6 +51,8 @@ export interface FormulaBreakdown {
   inventory: number
   v_target: number
   v_forecast: number
+  /** Today's sales vs forecast, learned by the demand agent (1 = as forecast). */
+  demand_mult: number
   delta_q_pct: number
   elasticity: number
   elasticity_is_assumed: boolean
@@ -62,6 +64,23 @@ export interface FormulaBreakdown {
   risk: boolean
   floor_bound: boolean
   sources: string[]
+}
+
+export interface EvidenceArm {
+  id: string
+  waste_reduction_pct: number
+  waste_reduction_sd: number
+  waste_reduction_min: number
+  margin_usd: number
+  /** Same arm in a week without disruptions. */
+  calm_reduction_pct: number | null
+}
+
+export interface Evidence {
+  seeds: string
+  ablation: EvidenceArm[]
+  sensitivity: EvidenceArm[]
+  benchmark: EvidenceArm[]
 }
 
 export interface PoRow {

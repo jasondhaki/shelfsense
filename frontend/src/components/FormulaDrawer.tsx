@@ -40,6 +40,13 @@ function Steps({ f, base, t }: { f: FormulaBreakdown; base: number; t: T }) {
         formula={`V_forecast = ${t('average demand over the next {h} h', { h: Math.ceil(f.rsl_known) })}`}
         value={`${n(f.v_forecast, 2)} /h`}
       />
+      {Math.abs(f.demand_mult - 1) >= 0.05 && (
+        <Step
+          label={t('Learned from today’s sales')}
+          formula={t('Rest of today is forecast at this multiple; already included above')}
+          value={`×${n(f.demand_mult, 2)}`}
+        />
+      )}
       {risky ? (
         <>
           <Step

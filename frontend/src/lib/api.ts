@@ -16,6 +16,7 @@ import type {
   EventResponse,
   Explanation,
   ExplainRequest,
+  Evidence,
   FormulaBreakdown,
   SimSnapshot,
   VisionScanResult,
@@ -100,6 +101,7 @@ export const api = {
   },
   explain: (body: ExplainRequest) =>
     request<Explanation>('/explain', { method: 'POST', body: JSON.stringify(body) }),
+  evidence: () => request<Evidence>('/evidence'),
   architecture: () => request<Architecture>('/meta/architecture'),
   formula: (skuId: string) =>
     request<FormulaBreakdown>(`/sim/skus/${encodeURIComponent(skuId)}/formula`),
