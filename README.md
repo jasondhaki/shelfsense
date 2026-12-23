@@ -8,7 +8,7 @@ Built for the FoodSphere AI domain (food-waste reduction in retail).
 **Live demo:** https://shelfsense-tau.vercel.app — no sign-up needed, choose *Continue as guest*.
 (The API runs on a free tier; the first load can take up to a minute while the server wakes.)
 
-![ShelfSense dashboard on Day 4 of the demo week in the dark theme: four KPI cards; the shelf inventory table with photos, expiry countdowns, freshness and live prices as the main panel; freshness scanner, agents, shelf-health donut and real-time alerts beside it; demand chart and waste-reduction gauge below](docs/screenshot.jpg)
+![ShelfSense dashboard on Day 4 of the demo week in the dark theme: a drawn scene of both stores with their shelves and waste bins, the baseline's nearly full; four KPI cards; the shelf inventory table with photos, expiry countdowns, freshness and live prices as the main panel; freshness scanner, agents, and shelf-health donut beside it](docs/screenshot.jpg)
 
 ## The problem
 
@@ -140,7 +140,7 @@ Sign in, create an account, or continue as a guest:
 
 On a phone:
 
-<img src="docs/phone.jpg" alt="Phone dashboard in the dark theme on Day 4: app bar with menu, alerts and profile; store toggle; week controls; KPI cards; the shelf inventory opening below; bottom tab bar" width="260"> <img src="docs/phone-menu.jpg" alt="The phone hamburger menu open, listing every page with language and theme buttons" width="260">
+<img src="docs/phone.jpg" alt="Phone dashboard in the dark theme on Day 4: app bar with menu, alerts and profile; store toggle; week controls; the two-store scene; KPI cards; bottom tab bar" width="260"> <img src="docs/phone-menu.jpg" alt="The phone hamburger menu open, listing every page with language and theme buttons" width="260">
 
 ## How it works
 
